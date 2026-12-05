@@ -28,6 +28,8 @@ function munculkan(n) {
 
 /** Amati elemen [data-reveal] di dalam root; tampilkan saat masuk layar. */
 export function pantauReveal(root = document) {
+  // Urutan stagger dari atribut data-i (atribut style diblokir CSP di HTML).
+  root.querySelectorAll("[data-i]").forEach((n) => n.style.setProperty("--i", n.dataset.i));
   const target = root.querySelectorAll("[data-reveal]:not(.terlihat)");
   if (gerakDikurangi() || !("IntersectionObserver" in window)) {
     target.forEach((n) => n.removeAttribute("data-reveal"));

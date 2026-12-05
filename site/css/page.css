@@ -96,6 +96,8 @@
 .halaman {
   width: 100%;
   max-width: 36rem;
+  min-height: calc(100vh - 60px); /* kaki tetap di bawah lipatan selama memuat: cegah layout shift */
+  min-height: calc(100dvh - 60px);
   margin: 0 auto;
   padding: 2rem 1.1rem 2.5rem;
   outline: none;

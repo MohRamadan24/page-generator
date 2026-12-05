@@ -13,7 +13,7 @@ import {
   waValid,
   emailValid,
 } from "./render.js";
-import { tandaiJs, pasangEfek, pasangTilt, konfeti } from "./effects.js";
+import { tandaiJs, pasangEfek, konfeti } from "./effects.js";
 
 tandaiJs();
 
@@ -283,16 +283,12 @@ function jadwalkanPratinjau() {
 
 function perbaruiPratinjau() {
   const d = dataKirim();
-  const tema = renderHalaman({ ...d, judul: d.judul || "Judul halamanmu" }, pratinjauIsi, {
-    saatAvatarDiklik: (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      konfeti({ x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight, jumlah: 80 });
-    },
-  });
+  // Pratinjau bersifat inert (hanya tampilan): tautan di dalamnya tidak bisa diklik
+  // sehingga pengguna tidak tak sengaja meninggalkan editor.
+  const tema = renderHalaman({ ...d, judul: d.judul || "Judul halamanmu" }, pratinjauIsi);
   // Pratinjau diperbarui tiap ketikan: tanpa animasi muncul agar tidak berkedip.
   pratinjauIsi.querySelectorAll("[data-reveal]").forEach((n) => n.removeAttribute("data-reveal"));
   pratinjauLayar.setAttribute("data-tema", tema);
-  pasangTilt(pratinjauIsi);
 }
 
 function berubah() {
@@ -358,7 +354,7 @@ function buatEditorKartu(k, i, total) {
     "div",
     { class: "editor-kartu__kepala" },
     el("span", { class: "editor-kartu__lencana", "aria-hidden": "true" }, info.emoji),
-    el("h3", { class: "editor-kartu__judul" }, `Kartu ${i + 1}`),
+    el("span", { class: "editor-kartu__judul" }, `Kartu ${i + 1}`),
     el("label", { class: "sr-only", for: idSelect }, `Jenis kartu ${i + 1}`),
     pilihTipe,
     el(

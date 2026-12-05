@@ -73,7 +73,7 @@
 
 .pratinjau__layar {
   position: relative;
-  max-height: 420px;
+  height: 420px;
   overflow: auto;
   overscroll-behavior: contain;
   border-radius: 28px;
@@ -86,7 +86,7 @@
 }
 
 .pratinjau__layar.besar {
-  max-height: none;
+  height: auto;
 }
 
 .pratinjau__isi.halaman {
@@ -412,7 +412,9 @@
 }
 
 .editor-kartu__judul {
+  font-family: var(--font-judul);
   font-size: 1.1rem;
+  font-weight: 800;
 }
 
 .pilih-tipe {

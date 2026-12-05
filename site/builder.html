@@ -11,6 +11,7 @@
     <title>Editor halaman · Pembuat Halaman</title>
     <meta name="description" content="Susun halaman link-in-bio dengan kartu dan tema ceria, lalu terbitkan lewat GitHub." />
 
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -57,9 +58,10 @@
             <button type="button" class="tombol tombol--putih tombol--kecil pratinjau__perbesar" id="tombol-perbesar" aria-expanded="false" aria-controls="pratinjau-layar">Perbesar</button>
           </div>
           <div class="pratinjau__ponsel">
-            <div id="pratinjau-layar" class="pratinjau__layar" data-tema="sunny">
-              <div id="pratinjau-isi" class="pratinjau__isi halaman"></div>
+            <div id="pratinjau-layar" class="pratinjau__layar" data-tema="sunny" tabindex="0" role="region" aria-label="Pratinjau halaman (hanya tampilan)" aria-describedby="pratinjau-ket">
+              <div id="pratinjau-isi" class="pratinjau__isi halaman" inert></div>
             </div>
+            <p id="pratinjau-ket" class="sr-only">Pratinjau visual. Isinya sama dengan formulir di bawah dan tidak bisa diklik.</p>
           </div>
         </aside>
 

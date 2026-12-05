@@ -244,9 +244,27 @@ button {
   box-shadow: 3px 3px 0 var(--teks);
 }
 
+.tampil-sempit {
+  display: none;
+}
+
 @media (max-width: 479px) {
   .navbar__menu a:not(.tombol) {
     display: none;
+  }
+}
+
+@media (max-width: 399px) {
+  .navbar__logo {
+    font-size: 1.05rem;
+  }
+
+  .sembunyi-sempit {
+    display: none;
+  }
+
+  .tampil-sempit {
+    display: inline;
   }
 }
 
@@ -527,6 +545,13 @@ button {
   to {
     background-position: -100% 0;
   }
+}
+
+/* ---------- Jeda animasi (tombol di beranda; WCAG 2.2.2) ---------- */
+.gerak-jeda *,
+.gerak-jeda *::before,
+.gerak-jeda *::after {
+  animation-play-state: paused !important;
 }
 
 /* ---------- Gerak dikurangi ---------- */
