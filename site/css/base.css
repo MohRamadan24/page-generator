@@ -177,6 +177,108 @@ button {
   transition: translate 0.35s var(--pegas);
 }
 
+/* ---------- Navbar (beranda dan editor) ---------- */
+.navbar {
+  position: sticky;
+  top: 10px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: calc(100% - 20px);
+  max-width: var(--lebar-isi);
+  margin: 10px auto 0;
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  border: var(--garis);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kartu) 88%, transparent);
+  box-shadow: 4px 4px 0 var(--teks);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.navbar__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-judul);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar__logo-ikon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--aksen-1);
+  border: 2px solid var(--teks);
+}
+
+.navbar__menu {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.navbar__menu a {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.navbar__menu a:hover {
+  background: var(--aksen-3);
+}
+
+.navbar__menu .tombol {
+  padding: 0.45rem 1rem;
+  min-height: 40px;
+  box-shadow: 3px 3px 0 var(--teks);
+}
+
+@media (max-width: 479px) {
+  .navbar__menu a:not(.tombol) {
+    display: none;
+  }
+}
+
+/* ---------- Utilitas teks ---------- */
+.label-kecil {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sorot {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+
+.sorot::after {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  bottom: 0.06em;
+  z-index: -1;
+  height: 0.38em;
+  border-radius: 999px;
+  background: var(--aksen-1);
+  rotate: -1.5deg;
+}
+
 /* ---------- Dekorasi latar ---------- */
 .latar {
   position: fixed;

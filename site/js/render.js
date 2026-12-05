@@ -26,8 +26,9 @@ export const BATAS = Object.freeze({
 const RE_YOUTUBE = /^[A-Za-z0-9_-]{11}$/;
 const RE_WA = /^\+?[0-9]{8,15}$/;
 const RE_EMAIL = /^[^\s@<>"'(),;:\\[\]]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
-// Spasi, karakter kontrol C0/C1, dan karakter tak terlihat yang menipu.
-const RE_URL_TERLARANG = /[\s\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/;
+// Spasi, karakter kontrol, karakter format tak terlihat (bidi, zero-width),
+// dan garis miring terbalik. Sama dengan aturan url_https() di add_page.py.
+const RE_URL_TERLARANG = /[\s\p{Cc}\p{Cf}\\]/u;
 
 /** Panjang per code point (sama dengan len() di Python). */
 export function panjang(s) {
@@ -52,6 +53,7 @@ export function urlHttpsAman(s) {
     return null;
   }
   if (u.protocol !== "https:" || !u.hostname || u.username || u.password) return null;
+  if (!u.hostname.includes(".") && !u.hostname.startsWith("[")) return null;
   return u.href;
 }
 
@@ -64,7 +66,7 @@ export const emailValid = (s) =>
  * Pembuat elemen kecil. attrs hanya untuk atribut yang dikontrol kode ini;
  * anak berupa string selalu dimasukkan sebagai teks (bukan HTML).
  */
-function el(tag, attrs = {}, ...anak) {
+export function el(tag, attrs = {}, ...anak) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === null || v === undefined || v === false) continue;
