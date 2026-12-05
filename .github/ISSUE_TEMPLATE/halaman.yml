@@ -1,0 +1,17 @@
+name: Halaman baru
+description: Buat halaman baru (diproses otomatis)
+title: "[Halaman] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Formulir ini biasanya diisi otomatis oleh **editor halaman**. Cukup tekan **Submit new issue**.
+        Halaman muncul 1 sampai 2 menit setelah dikirim. Semua data bersifat publik.
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+      description: JSON dari editor. Jangan diubah manual.
+      render: json
+    validations:
+      required: true
