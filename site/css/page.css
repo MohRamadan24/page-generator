@@ -1,0 +1,521 @@
+/* page.css: tata letak halaman pengguna (mobile-first). */
+
+/* ---------- Posisi dekorasi latar ---------- */
+.lengkung--1 {
+  top: 140px;
+  left: -40px;
+  rotate: -12deg;
+}
+
+.lengkung--2 {
+  bottom: 18%;
+  right: -30px;
+  color: var(--aksen-1);
+}
+
+.stiker--1 {
+  top: 84px;
+  right: 6%;
+  --putar: 12deg;
+}
+
+.stiker--2 {
+  top: 38%;
+  left: 3%;
+  --ukuran: 1.8rem;
+  --jeda: -2s;
+  --durasi: 7s;
+}
+
+.stiker--3 {
+  bottom: 22%;
+  right: 4%;
+  --ukuran: 2.4rem;
+  --jeda: -4s;
+}
+
+.stiker--4 {
+  bottom: 8%;
+  left: 6%;
+  --ukuran: 1.9rem;
+  --jeda: -1s;
+  --durasi: 8s;
+}
+
+.stiker--5 {
+  top: 62%;
+  right: 30%;
+  --ukuran: 1.6rem;
+  --jeda: -3s;
+  display: none;
+}
+
+/* Di ponsel, stiker dibuat lebih samar agar tidak mengganggu teks. */
+@media (max-width: 767px) {
+  .stiker {
+    opacity: 0.55;
+  }
+
+  .stiker--2,
+  .lengkung--1 {
+    display: none;
+  }
+}
+
+/* ---------- Spanduk konten pengguna ---------- */
+.spanduk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  margin: 10px auto 0;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--teks);
+  border-radius: 999px;
+  background: var(--kartu);
+  color: var(--teks-lembut);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.spanduk__tautan {
+  color: var(--teks);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.spanduk__tautan:hover {
+  text-decoration-color: var(--aksen-2);
+}
+
+/* ---------- Kolom utama ---------- */
+.halaman {
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2rem 1.1rem 2.5rem;
+  outline: none;
+}
+
+/* ---------- Profil ---------- */
+.profil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.profil__avatar {
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  padding: 0;
+  border: var(--garis);
+  border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.7) 0 12%, transparent 13%),
+    conic-gradient(from 200deg, var(--aksen-1), var(--aksen-2), var(--aksen-3), var(--aksen-1));
+  box-shadow: var(--bayangan);
+  color: var(--teks);
+  font-family: var(--font-judul);
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+button.profil__avatar {
+  transition: rotate 0.4s var(--pegas);
+}
+
+button.profil__avatar:hover {
+  rotate: -8deg;
+}
+
+button.profil__avatar:active {
+  scale: 0.94;
+}
+
+.profil__judul {
+  max-width: 100%;
+  font-size: clamp(2.1rem, 9vw, 3.3rem);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.profil__bio {
+  max-width: 32ch;
+  color: var(--teks-lembut);
+  font-size: 1.05rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Daftar kartu ---------- */
+.daftar-kartu {
+  display: grid;
+  gap: 1.15rem;
+  margin: 2.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kartu {
+  position: relative;
+  overflow: hidden;
+  border: var(--garis);
+  border-radius: var(--radius);
+  background: var(--kartu);
+  box-shadow: var(--bayangan);
+}
+
+/* Sedikit miring bergantian agar terasa seperti stiker yang ditempel. */
+.kartu:nth-child(3n + 1) {
+  rotate: -0.7deg;
+}
+
+.kartu:nth-child(3n + 2) {
+  rotate: 0.5deg;
+}
+
+.kartu__isi {
+  padding: 1.15rem 1.3rem;
+}
+
+.kartu-teks {
+  font-size: 1.05rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Kartu teks diberi aksen sudut kecil. */
+.kartu--teks::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--aksen-3);
+}
+
+.kartu--teks .kartu__isi {
+  position: relative;
+}
+
+/* ---------- Kartu link ---------- */
+.kartu--link {
+  background: var(--aksen-1);
+}
+
+.kartu--link:nth-child(even) {
+  background: var(--aksen-2);
+}
+
+.kartu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 72px;
+  padding: 0.85rem 1.1rem;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+.kartu-link:focus-visible {
+  outline-offset: -7px;
+  box-shadow: none;
+  border-radius: var(--radius);
+}
+
+.kartu-link__emoji {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--teks);
+  border-radius: 50%;
+  background: var(--kartu);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: rotate 0.4s var(--pegas), scale 0.4s var(--pegas);
+}
+
+.kartu-link__teks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kartu-link__label {
+  font-family: var(--font-judul);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.kartu-link__host {
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kartu-link__panah {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--teks);
+  color: var(--kartu);
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition: rotate 0.35s var(--pegas);
+}
+
+.kartu-link:hover .kartu-link__emoji {
+  rotate: -14deg;
+  scale: 1.12;
+}
+
+.kartu-link:hover .kartu-link__panah {
+  rotate: 45deg;
+}
+
+/* ---------- Kartu gambar ---------- */
+.kartu-gambar {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  background: var(--aksen-3);
+}
+
+.kartu-gambar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gambar-rusak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  height: 100%;
+  padding: 1rem;
+  background: repeating-linear-gradient(-45deg, var(--aksen-3) 0 14px, var(--kartu) 14px 28px);
+  text-align: center;
+}
+
+.gambar-rusak__emoji {
+  font-size: 2.6rem;
+}
+
+.gambar-rusak__teks {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--kartu);
+  font-weight: 700;
+}
+
+.gambar-rusak__alt {
+  max-width: 28ch;
+  padding: 0.1rem 0.6rem;
+  border-radius: 8px;
+  background: var(--kartu);
+  color: var(--teks-lembut);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Kartu video ---------- */
+.kartu-video {
+  aspect-ratio: 16 / 9;
+  background: var(--teks);
+}
+
+.kartu-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---------- Kartu kontak ---------- */
+.kartu--kontak {
+  background:
+    radial-gradient(circle at 100% 0%, var(--aksen-3) 0 30%, transparent 31%),
+    var(--kartu);
+}
+
+.kartu-kontak {
+  text-align: center;
+}
+
+.kartu-kontak__judul {
+  margin-bottom: 0.8rem;
+  font-size: 1.35rem;
+}
+
+.kartu-kontak__tombol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.kartu--kosong {
+  color: var(--teks-lembut);
+  text-align: center;
+}
+
+/* ---------- Kerangka memuat ---------- */
+.kerangka-halaman {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.kerangka--avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+}
+
+.kerangka--judul {
+  width: 70%;
+  height: 2.6rem;
+}
+
+.kerangka--bio {
+  width: 55%;
+  height: 1.1rem;
+  margin-bottom: 1.4rem;
+}
+
+.kerangka--kartu {
+  width: 100%;
+  height: 74px;
+}
+
+/* ---------- Galat ---------- */
+.galat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2rem;
+  padding: 2rem 1.4rem;
+  border: var(--garis);
+  border-radius: var(--radius-besar);
+  background: var(--kartu);
+  box-shadow: var(--bayangan);
+  text-align: center;
+}
+
+.galat__emoji {
+  font-size: 4rem;
+  line-height: 1;
+  animation: stiker-goyang 4s ease-in-out infinite;
+}
+
+.galat__judul {
+  font-size: clamp(1.8rem, 7vw, 2.4rem);
+}
+
+.galat__teks {
+  max-width: 34ch;
+  color: var(--teks-lembut);
+}
+
+.galat__aksi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+/* ---------- Kaki ---------- */
+.kaki {
+  overflow-x: clip;
+  padding: 1rem 0 2.5rem;
+}
+
+.kaki__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 2.2rem;
+  text-align: center;
+}
+
+.kaki__teks {
+  font-family: var(--font-judul);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.kaki__marquee {
+  width: 110%;
+  margin-left: -5%;
+  rotate: -2.5deg;
+  background: var(--aksen-2);
+}
+
+/* ---------- Layar lebih besar ---------- */
+@media (min-width: 768px) {
+  .halaman {
+    padding-top: 3rem;
+  }
+
+  .profil__avatar {
+    width: 128px;
+    height: 128px;
+    font-size: 3.8rem;
+  }
+
+  .kerangka--avatar {
+    width: 128px;
+    height: 128px;
+  }
+
+  .stiker {
+    --ukuran: 2.8rem;
+  }
+
+  .stiker--5 {
+    display: block;
+  }
+}
+
+@media (min-width: 1200px) {
+  .stiker--1 {
+    right: 18%;
+  }
+
+  .stiker--2 {
+    left: 14%;
+  }
+
+  .stiker--3 {
+    right: 16%;
+  }
+
+  .stiker--4 {
+    left: 18%;
+  }
+}
