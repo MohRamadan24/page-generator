@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Rahasia
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Hasil uji lokal
+/tmp-uji/
+/screenshots/
+lighthouse-*.json
+lighthouse-*.html
+node_modules/
+
+# Dibuat oleh workflow deploy (Fase 5), tidak di-commit
+site/p/
