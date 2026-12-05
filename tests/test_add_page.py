@@ -87,7 +87,7 @@ def harus_gagal(repo, ev, kode, kartu=None, **kw):
 
 def test_data_valid_ditulis(repo):
     hasil = jalankan(repo, event(data_valid()))
-    assert hasil == {"status": "ok", "id": "1", "pesan": ap.PESAN["ok"]}
+    assert hasil == {"status": "ok", "id": "1", "pesan": ap.PESAN["ok"], "aksi": "buat"}
     data_dir, _ = repo
     d = json.loads((data_dir / "1.json").read_text(encoding="utf-8"))
     assert d["id"] == 1
@@ -480,7 +480,7 @@ def test_batas_per_pemilik(repo):
     for i in range(1, 11):
         ap.tulis_atomik(data_dir / f"{i}.json", {"id": i, "pemilik": "Penguji", "judul": "x", "tema": "sunny", "kartu": []})
     harus = jalankan(repo, event(data_valid(), login="penguji"))
-    assert harus == {"status": "gagal", "id": "", "pesan": ap.PESAN["kuota_pemilik"]}
+    assert harus == {"status": "gagal", "id": "", "pesan": ap.PESAN["kuota_pemilik"], "aksi": "buat"}
     # Akun lain tetap bisa.
     assert jalankan(repo, event(data_valid(), login="lainnya"))["id"] == "11"
 
@@ -540,13 +540,13 @@ def jalankan_cli(tmp_path, repo, ev, env_tambahan=None):
 
 def test_cli_sukses(tmp_path, repo):
     out, _ = jalankan_cli(tmp_path, repo, event(data_valid()))
-    assert out == {"status": "ok", "id": "1", "pesan": "Halaman dibuat."}
+    assert out == {"status": "ok", "id": "1", "pesan": "Halaman dibuat.", "aksi": "buat"}
     assert (repo[0] / "1.json").exists()
 
 
 def test_cli_gagal_satu_baris_per_nilai(tmp_path, repo):
     out, _ = jalankan_cli(tmp_path, repo, event(data_valid(judul="")))
-    assert out == {"status": "gagal", "id": "", "pesan": ap.PESAN["judul_tidak_valid"]}
+    assert out == {"status": "gagal", "id": "", "pesan": ap.PESAN["judul_tidak_valid"], "aksi": "buat"}
 
 
 def test_cli_skip(tmp_path, repo):

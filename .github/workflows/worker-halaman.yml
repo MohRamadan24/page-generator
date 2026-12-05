@@ -1,0 +1,77 @@
+# Memproses permintaan dari Cloudflare Worker (folder worker/): buat, edit,
+# atau hapus halaman, lalu commit dan deploy.
+#
+# KEAMANAN: client_payload TIDAK PERNAH disisipkan ke `run:`. add_page.py
+# membacanya dari GITHUB_EVENT_PATH. Satu-satunya interpolasi adalah tiket di
+# `run-name` (bukan shell; Worker hanya mengirim 16 karakter heksa) agar Worker
+# bisa menemukan run ini untuk melaporkan hasilnya.
+name: Halaman dari Worker
+run-name: halaman ${{ github.event.client_payload.tiket }}
+
+on:
+  repository_dispatch:
+    types: [halaman]
+
+permissions:
+  contents: read
+
+jobs:
+  proses:
+    # Nama job dipakai Worker untuk membaca hasil; jangan diubah.
+    name: proses
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      status: ${{ steps.proses.outputs.status }}
+    steps:
+      - name: Checkout branch utama
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Validasi, tulis, commit, dan push
+        id: proses
+        env:
+          CABANG: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Tanpa grup concurrency (yang bisa membatalkan permintaan yang antre):
+          # bila push ditolak karena ada commit lain, ulangi dari main terbaru
+          # sehingga nomor halaman tidak bentrok.
+          for coba in 1 2 3 4 5; do
+            git fetch -q origin "${CABANG}"
+            git reset -q --hard "origin/${CABANG}"
+            : > hasil.txt
+            if ! GITHUB_OUTPUT=hasil.txt python3 scripts/add_page.py; then
+              cat hasil.txt >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            id="$(sed -n 's/^id=//p' hasil.txt)"
+            aksi="$(sed -n 's/^aksi=//p' hasil.txt)"
+            case "$aksi" in
+              edit) kata="Ubah" ;;
+              hapus) kata="Hapus" ;;
+              *) kata="Tambah" ;;
+            esac
+            git add -A site/data
+            git commit -q -m "${kata} halaman ${id} (lewat Worker)"
+            if git push -q origin "HEAD:${CABANG}"; then
+              cat hasil.txt >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push ditolak, mengulang dari main terbaru (${coba}/5)…"
+            sleep $((coba * 2))
+          done
+          exit 1
+
+  deploy:
+    needs: proses
+    if: needs.proses.outputs.status == 'ok'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

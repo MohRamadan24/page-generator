@@ -1,0 +1,24 @@
+name: Hapus halaman
+description: Hapus halaman milikmu (diproses otomatis)
+title: "[Hapus] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hanya pembuat halaman (akun GitHub yang sama) atau pengelola repo yang bisa menghapus.
+        Halaman hilang dari situs 1 sampai 2 menit setelah dikirim. Penghapusan tidak bisa dibatalkan.
+        Catatan: karena repositori ini publik, isi lama tetap tercatat di riwayat git.
+  - type: input
+    id: id_halaman
+    attributes:
+      label: Nomor halaman
+      description: Angka setelah ?id= pada alamat halaman.
+    validations:
+      required: true
+  - type: checkboxes
+    id: konfirmasi
+    attributes:
+      label: Konfirmasi
+      options:
+        - label: Saya yakin ingin menghapus halaman ini.
+          required: true

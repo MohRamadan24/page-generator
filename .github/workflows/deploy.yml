@@ -33,15 +33,23 @@ jobs:
       - name: Siapkan Pages
         uses: actions/configure-pages@v5
 
-      - name: Buat halaman pratinjau sosial (site/p/<id>/)
+      - name: Salin site/ ke _site/
+        run: cp -r site _site
+
+      - name: Validasi ulang data dan susun ulang index.json
+        # Melindungi situs dari salah ketik saat pemilik mengedit JSON manual:
+        # berkas tidak valid dilewati (muncul sebagai peringatan), indeks selalu sesuai.
+        run: python3 scripts/add_page.py --data-dir _site/data --siapkan-deploy
+
+      - name: Buat halaman pratinjau sosial (_site/p/<id>/)
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python3 scripts/make_social_pages.py
+        run: python3 scripts/make_social_pages.py --site-dir _site
 
-      - name: Unggah artefak site/
+      - name: Unggah artefak _site/
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
 
       - name: Deploy
         id: deployment

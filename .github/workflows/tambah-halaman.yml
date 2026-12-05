@@ -1,4 +1,5 @@
-# Memproses Issue "Halaman baru": validasi, tulis site/data/<id>.json, commit,
+# Memproses Issue "Halaman baru" ([Halaman]), "Edit halaman" ([Edit]), dan
+# "Hapus halaman" ([Hapus]): validasi, tulis/hapus site/data/<id>.json, commit,
 # balas Issue, lalu deploy ke GitHub Pages.
 #
 # KEAMANAN: isi Issue (judul/body) TIDAK PERNAH disisipkan ke `run:`.
@@ -20,8 +21,12 @@ concurrency:
 
 jobs:
   tambah:
-    # Hanya Issue dari template (judul berawalan [Halaman]). Tidak memakai label.
-    if: startsWith(github.event.issue.title, '[Halaman]')
+    # Hanya Issue dari template (judul berawalan [Halaman], [Edit], atau [Hapus]).
+    # Tidak memakai label. Izin edit/hapus diperiksa di add_page.py.
+    if: >-
+      startsWith(github.event.issue.title, '[Halaman]') ||
+      startsWith(github.event.issue.title, '[Edit]') ||
+      startsWith(github.event.issue.title, '[Hapus]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -59,12 +64,18 @@ jobs:
         if: steps.proses.outputs.status == 'ok'
         env:
           ID_HALAMAN: ${{ steps.proses.outputs.id }}
+          AKSI: ${{ steps.proses.outputs.aksi }}
           CABANG: ${{ github.event.repository.default_branch }}
         run: |
+          case "$AKSI" in
+            edit) kata="Ubah" ;;
+            hapus) kata="Hapus" ;;
+            *) kata="Tambah" ;;
+          esac
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data
-          git commit -m "Tambah halaman ${ID_HALAMAN}"
+          git add -A site/data
+          git commit -m "${kata} halaman ${ID_HALAMAN}"
           for coba in 1 2 3; do
             if git push origin "HEAD:${CABANG}"; then exit 0; fi
             echo "Push ditolak, mencoba rebase (${coba}/3)…"
@@ -80,6 +91,7 @@ jobs:
           STATUS: ${{ steps.proses.outputs.status }}
           ID_HALAMAN: ${{ steps.proses.outputs.id }}
           PESAN: ${{ steps.proses.outputs.pesan }}
+          AKSI: ${{ steps.proses.outputs.aksi }}
           HASIL_COMMIT: ${{ steps.commit.outcome }}
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
@@ -88,10 +100,16 @@ jobs:
           nama_repo="${GITHUB_REPOSITORY#*/}"
           situs="${SITE_URL:-https://${pemilik}.github.io/${nama_repo}}"
           situs="${situs%/}"
-          if [ "$STATUS" = "ok" ] && [ "$HASIL_COMMIT" = "success" ]; then
-            badan="Halaman dibuat. Dalam 1 sampai 2 menit bisa dibuka di: ${situs}/page.html?id=${ID_HALAMAN}
+          if [ "$STATUS" = "ok" ] && [ "$HASIL_COMMIT" = "success" ] && [ "$AKSI" = "hapus" ]; then
+            badan="Halaman ${ID_HALAMAN} dihapus. Dalam 1 sampai 2 menit halaman hilang dari situs."
+            alasan="completed"
+          elif [ "$STATUS" = "ok" ] && [ "$HASIL_COMMIT" = "success" ]; then
+            if [ "$AKSI" = "edit" ]; then judul_balasan="Halaman diperbarui."; else judul_balasan="Halaman dibuat."; fi
+            badan="${judul_balasan} Dalam 1 sampai 2 menit bisa dibuka di: ${situs}/page.html?id=${ID_HALAMAN}
 
-          Untuk dibagikan di media sosial (dengan pratinjau judul dan gambar): ${situs}/p/${ID_HALAMAN}/"
+          Untuk dibagikan di media sosial (dengan pratinjau judul dan gambar): ${situs}/p/${ID_HALAMAN}/
+
+          Untuk mengedit atau menghapus nanti: ${situs}/builder.html?edit=${ID_HALAMAN}"
             alasan="completed"
           elif [ "$STATUS" = "ok" ]; then
             badan="Gagal: data tidak bisa disimpan karena gangguan sementara. Silakan kirim ulang."
