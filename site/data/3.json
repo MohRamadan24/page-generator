@@ -1,0 +1,20 @@
+{
+  "id": 3,
+  "pemilik": "MohRamadan24",
+  "judul": "Trinity Merge",
+  "bio": "Startup",
+  "tema": "bubblegum",
+  "kartu": [
+    {
+      "tipe": "teks",
+      "isi": "isi teks kartu"
+    },
+    {
+      "tipe": "link",
+      "label": "instagram",
+      "url": "https://www.instagram.com/moh.ramadan_/",
+      "emoji": "🌐"
+    }
+  ],
+  "dibuat": "2026-12-05T09:59:43Z"
+}
