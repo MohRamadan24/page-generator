@@ -22,6 +22,7 @@ Penggunaan:
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
 import os
 import re
@@ -78,6 +79,9 @@ RE_BAGIAN_DATA = re.compile(r"^###\s+Data\s*$", re.MULTILINE)
 RE_JUDUL_BAGIAN = re.compile(r"^###\s+", re.MULTILINE)
 RE_BAGIAN_ID = re.compile(r"^###\s+Nomor halaman\s*$", re.MULTILINE)
 RE_ID = re.compile(r"^[1-9][0-9]{0,5}$")
+RE_KODE_HASH = re.compile(r"^[0-9a-f]{64}$")
+RE_TIKET = re.compile(r"^[0-9a-f]{16}$")
+AKSI_DISPATCH = ("buat", "edit", "hapus")
 
 # Karakter tak terlihat yang bisa menipu tampilan: tanda arah (bidi),
 # zero-width space, word joiner, BOM. ZWJ/ZWNJ (U+200C/D) dipertahankan
@@ -122,6 +126,8 @@ PESAN = {
     "akun_baru": "Akun GitHub harus berumur minimal 7 hari untuk membuat halaman.",
     "kuota_pemilik": "Batas 10 halaman per akun sudah tercapai.",
     "kuota_total": "Situs sudah mencapai batas jumlah halaman.",
+    "kode_salah": "Kode edit salah, atau halaman ini tidak bisa diubah dengan kode edit.",
+    "permintaan_tidak_valid": "Permintaan tidak valid.",
     "internal": "Terjadi kesalahan internal. Coba lagi nanti.",
 }
 
@@ -365,7 +371,12 @@ def parse_data(body) -> dict:
         raise Tolak("data_tidak_ditemukan")
     if len(body.encode("utf-8", "replace")) > MAKS_BYTE_BODY:
         raise Tolak("terlalu_besar")
-    teks = ekstrak_json(body)
+    return parse_teks_json(ekstrak_json(body))
+
+
+def parse_teks_json(teks) -> dict:
+    if not isinstance(teks, str) or not teks.strip():
+        raise Tolak("data_tidak_ditemukan")
     if len(teks.encode("utf-8", "replace")) > MAKS_BYTE_JSON:
         raise Tolak("terlalu_besar")
     try:
@@ -421,10 +432,14 @@ def halaman_ada(data_dir: Path) -> list[dict]:
 
 
 def bangun_indeks(halaman: list[dict]) -> list[dict]:
-    return [
-        {"id": d["id"], "judul": d.get("judul", ""), "tema": d.get("tema", TEMA_BAWAAN), "dibuat": d.get("dibuat", "")}
-        for d in sorted(halaman, key=lambda d: d["id"])
-    ]
+    hasil = []
+    for d in sorted(halaman, key=lambda d: d["id"]):
+        e = {"id": d["id"], "judul": d.get("judul", ""), "tema": d.get("tema", TEMA_BAWAAN), "dibuat": d.get("dibuat", "")}
+        # Tiket (acak, dari Worker) dipakai editor untuk mengetahui nomor halaman barunya.
+        if isinstance(d.get("tiket"), str) and RE_TIKET.fullmatch(d["tiket"]):
+            e["tiket"] = d["tiket"]
+        hasil.append(e)
+    return hasil
 
 
 def muat_blocklist(path: Path) -> set[str]:
@@ -533,6 +548,7 @@ def proses(
             **data,
             "dibuat": lama.get("dibuat", cap_waktu(sekarang)),
             "diubah": cap_waktu(sekarang),
+            **{k: lama[k] for k in ("kode_hash", "tiket") if k in lama},
         }
         if len(json.dumps(halaman, ensure_ascii=False).encode("utf-8")) > MAKS_BYTE_JSON:
             raise Tolak("terlalu_besar")
@@ -542,6 +558,72 @@ def proses(
     tulis_atomik(data_dir / f"{id_halaman}.json", halaman)
     tulis_atomik(data_dir / "index.json", bangun_indeks(halaman_ada(data_dir)))
     return {"status": "ok", "id": str(id_halaman), "pesan": PESAN["ok_edit"], "aksi": "edit"}
+
+
+def id_berikut(data_dir: Path, semua: list[dict]) -> int:
+    indeks_lama = baca_json(data_dir / "index.json", [])
+    id_indeks = [x.get("id") for x in indeks_lama if isinstance(x, dict) and isinstance(x.get("id"), int)] if isinstance(indeks_lama, list) else []
+    return max([d["id"] for d in semua] + id_indeks + [0]) + 1
+
+
+def proses_dispatch(event: dict, data_dir: Path = DATA_BAWAAN, sekarang: datetime | None = None) -> dict:
+    """Proses event repository_dispatch dari Cloudflare Worker.
+
+    client_payload: {aksi, kode_hash, tiket, id?, data?}. Worker sudah memeriksa
+    captcha dan batas laju; kode edit mentah tidak pernah sampai ke sini, hanya
+    hash SHA-256-nya. Halaman dari Worker punya `pemilik` kosong (tidak ada akun
+    GitHub), jadi lewat jalur Issue hanya pengelola repo yang bisa mengubahnya."""
+    sekarang = sekarang or datetime.now(timezone.utc)
+    p = event.get("client_payload") if isinstance(event, dict) else None
+    aksi = p.get("aksi") if isinstance(p, dict) else None
+    if aksi not in AKSI_DISPATCH:
+        return {"status": "gagal", "id": "", "pesan": PESAN["permintaan_tidak_valid"], "aksi": ""}
+    try:
+        kode_hash = p.get("kode_hash")
+        tiket = p.get("tiket")
+        if not isinstance(kode_hash, str) or not RE_KODE_HASH.fullmatch(kode_hash):
+            raise Tolak("permintaan_tidak_valid")
+        if not isinstance(tiket, str) or not RE_TIKET.fullmatch(tiket):
+            raise Tolak("permintaan_tidak_valid")
+
+        if aksi == "buat":
+            data = parse_teks_json(p.get("data"))
+            semua = halaman_ada(data_dir)
+            if len(semua) >= MAKS_TOTAL:
+                raise Tolak("kuota_total")
+            id_halaman = id_berikut(data_dir, semua)
+            halaman = {"id": id_halaman, "pemilik": "", **data, "dibuat": cap_waktu(sekarang),
+                       "kode_hash": kode_hash, "tiket": tiket}
+        else:
+            mentah = p.get("id")
+            if not isinstance(mentah, str) or not RE_ID.fullmatch(mentah):
+                raise Tolak("id_tidak_valid")
+            id_halaman = int(mentah)
+            lama = muat_halaman(data_dir, id_halaman)
+            tersimpan = lama.get("kode_hash")
+            if not isinstance(tersimpan, str) or not RE_KODE_HASH.fullmatch(tersimpan) \
+                    or not hmac.compare_digest(tersimpan, kode_hash):
+                raise Tolak("kode_salah")
+            if aksi == "hapus":
+                hapus_halaman(data_dir, id_halaman)
+                return {"status": "ok", "id": str(id_halaman), "pesan": PESAN["ok_hapus"], "aksi": "hapus"}
+            data = parse_teks_json(p.get("data"))
+            halaman = {
+                "id": id_halaman,
+                "pemilik": lama.get("pemilik", ""),
+                **data,
+                "dibuat": lama.get("dibuat", cap_waktu(sekarang)),
+                "diubah": cap_waktu(sekarang),
+                **{k: lama[k] for k in ("kode_hash", "tiket") if k in lama},
+            }
+        if len(json.dumps(halaman, ensure_ascii=False).encode("utf-8")) > MAKS_BYTE_JSON + 200:
+            raise Tolak("terlalu_besar")
+    except Tolak as t:
+        return {"status": "gagal", "id": "", "pesan": t.pesan, "aksi": aksi}
+
+    tulis_atomik(data_dir / f"{id_halaman}.json", halaman)
+    tulis_atomik(data_dir / "index.json", bangun_indeks(halaman_ada(data_dir)))
+    return {"status": "ok", "id": str(id_halaman), "pesan": PESAN["ok" if aksi == "buat" else "ok_edit"], "aksi": aksi}
 
 
 def _buat(issue: dict, login: str, data_dir: Path, sekarang: datetime, akun_dibuat: str | None) -> dict:
@@ -558,9 +640,7 @@ def _buat(issue: dict, login: str, data_dir: Path, sekarang: datetime, akun_dibu
     if milik >= MAKS_PER_PEMILIK:
         raise Tolak("kuota_pemilik")
 
-    indeks_lama = baca_json(data_dir / "index.json", [])
-    id_indeks = [x.get("id") for x in indeks_lama if isinstance(x, dict) and isinstance(x.get("id"), int)] if isinstance(indeks_lama, list) else []
-    id_baru = max([d["id"] for d in semua] + id_indeks + [0]) + 1
+    id_baru = id_berikut(data_dir, semua)
 
     halaman = {"id": id_baru, "pemilik": login, **data, "dibuat": cap_waktu(sekarang)}
     if len(json.dumps(halaman, ensure_ascii=False).encode("utf-8")) > MAKS_BYTE_JSON:
@@ -588,11 +668,18 @@ def siapkan_deploy(data_dir: Path) -> tuple[int, list[str]]:
                 raise Tolak("format_salah")
             bersih = validasi({k: d[k] for k in ("judul", "bio", "tema", "kartu") if k in d})
             pemilik = d.get("pemilik")
-            if not isinstance(pemilik, str) or not RE_LOGIN.fullmatch(pemilik):
+            kode_hash = d.get("kode_hash")
+            punya_kode = isinstance(kode_hash, str) and RE_KODE_HASH.fullmatch(kode_hash)
+            # Pemilik kosong hanya sah untuk halaman dari Worker (punya kode_hash).
+            if not isinstance(pemilik, str) or not (RE_LOGIN.fullmatch(pemilik) or (pemilik == "" and punya_kode)):
                 raise Tolak("akun_tidak_valid")
             halaman = {"id": int(m.group(1)), "pemilik": pemilik, **bersih, "dibuat": str(d.get("dibuat", ""))}
             if isinstance(d.get("diubah"), str):
                 halaman["diubah"] = d["diubah"]
+            if punya_kode:
+                halaman["kode_hash"] = kode_hash
+            if isinstance(d.get("tiket"), str) and RE_TIKET.fullmatch(d["tiket"]):
+                halaman["tiket"] = d["tiket"]
         except Tolak as t:
             dibuang.append(f"{p.name}: {t.pesan}")
             p.unlink()
@@ -662,6 +749,10 @@ def main(argv=None) -> int:
             print("GITHUB_EVENT_PATH tidak diatur.", file=sys.stderr)
             return 2
         event = json.loads(Path(jalur_event).read_text(encoding="utf-8"))
+        if os.environ.get("GITHUB_EVENT_NAME") == "repository_dispatch":
+            hasil = proses_dispatch(event, data_dir=args.data_dir)
+            tulis_output(hasil)
+            return 0 if hasil["status"] == "ok" else 1
         hasil = proses(
             event,
             data_dir=args.data_dir,
@@ -672,7 +763,8 @@ def main(argv=None) -> int:
         traceback.print_exc()
         hasil = {"status": "gagal", "id": "", "pesan": PESAN["internal"], "aksi": ""}
     tulis_output(hasil)
-    return 0
+    # Jalur Worker: gagal ditandai lewat kode keluar agar Worker bisa melaporkannya.
+    return 1 if os.environ.get("GITHUB_EVENT_NAME") == "repository_dispatch" and hasil["status"] != "ok" else 0
 
 
 if __name__ == "__main__":

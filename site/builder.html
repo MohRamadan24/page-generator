@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com; connect-src 'self' https://api.trinitymerge.my.id; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="theme-color" content="#fff7e6" />
     <title>Editor halaman · Pembuat Halaman</title>
@@ -51,7 +51,13 @@
         <div class="kotak-edit" id="kotak-edit" hidden>
           <a class="tombol tombol--putih tombol--kecil" id="tautan-lihat" href="./">Lihat halaman</a>
           <a class="tombol tombol--putih tombol--kecil" id="tautan-hapus" href="./" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🗑️</span> Hapus halaman ini<span class="sr-only"> (membuka formulir GitHub di tab baru)</span></a>
+          <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-hapus-worker" hidden><span aria-hidden="true">🗑️</span> Hapus halaman ini</button>
           <a class="tombol tombol--putih tombol--kecil" href="builder.html">Buat halaman baru</a>
+        </div>
+        <div class="kotak-kode isian" id="kotak-kode" hidden>
+          <label class="label-kecil" for="kode-edit">Kode edit halaman ini</label>
+          <input id="kode-edit" type="password" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="kode-edit-bantu" />
+          <p id="kode-edit-bantu" class="kotak-kode__bantu">Kode yang kamu dapat saat membuat halaman. Diperlukan untuk menyimpan perubahan atau menghapus.</p>
         </div>
       </div>
 
@@ -134,7 +140,12 @@
           <!-- 4. Terbitkan -->
           <section class="panel panel--terbit" aria-labelledby="terbit-judul">
             <h2 id="terbit-judul" class="panel__judul"><span class="panel__nomor" aria-hidden="true">4</span> <span id="terbit-judul-teks">Terbitkan</span></h2>
-            <ul class="catatan">
+            <ul class="catatan" id="catatan-worker" hidden>
+              <li><span aria-hidden="true">🚀</span> <span>Tidak perlu akun apa pun. Halaman muncul sekitar <strong>1 sampai 2 menit</strong> setelah dikirim.</span></li>
+              <li><span aria-hidden="true">🔑</span> <span>Kamu akan mendapat <strong>kode edit</strong>. Simpan baik-baik: tanpa kode itu halaman tidak bisa diubah atau dihapus.</span></li>
+              <li><span aria-hidden="true">🌍</span> <span>Semua isi halaman bersifat <strong>publik</strong>. Jangan isi data pribadi yang sensitif.</span></li>
+            </ul>
+            <ul class="catatan" id="catatan-issue">
               <li><span aria-hidden="true">🐙</span> <span>Kamu perlu <strong>akun GitHub</strong>. Halaman dikirim sebagai Issue di repositori proyek.</span></li>
               <li><span aria-hidden="true">⏱️</span> <span>Halaman muncul sekitar <strong>1 sampai 2 menit</strong> setelah Issue dikirim. Bot akan membalas dengan alamatnya.</span></li>
               <li><span aria-hidden="true">🌍</span> <span>Semua data bersifat <strong>publik</strong>, termasuk nama akun GitHub-mu. Jangan isi data pribadi yang sensitif.</span></li>
@@ -143,10 +154,29 @@
 
             <div id="daftar-galat" class="galat-form" role="alert" hidden></div>
 
+            <div id="turnstile" class="turnstile" hidden></div>
+
             <div class="terbit__aksi">
               <button type="submit" class="tombol tombol--besar" id="tombol-buat" data-magnet><span id="teks-tombol-buat">Buat halaman</span> <span aria-hidden="true">🚀</span></button>
               <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-contoh">Isi contoh</button>
               <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-reset">Mulai dari awal</button>
+            </div>
+
+            <!-- Hasil: dikirim lewat Worker -->
+            <div id="hasil-worker" class="hasil" hidden tabindex="-1">
+              <p class="hasil__judul" id="hasil-worker-judul"></p>
+              <p id="hasil-worker-status" class="hasil__status" role="status"></p>
+              <div id="hasil-worker-kode" hidden>
+                <p><strong>Kode edit kamu</strong> (hanya ditampilkan sekali, simpan sekarang):</p>
+                <p><code id="kode-baru" class="kode-baru"></code></p>
+                <div class="terbit__aksi">
+                  <button type="button" class="tombol tombol--kecil" id="tombol-salin-kode">Salin kode</button>
+                </div>
+              </div>
+              <p id="hasil-worker-tautan" hidden>
+                <a id="tautan-halaman-baru" class="tombol" href="./">Buka halaman</a>
+              </p>
+              <p id="hasil-worker-kelola" hidden>Simpan juga tautan kelola ini (berisi kode edit): <a id="tautan-kelola" href="./">tautan kelola</a></p>
             </div>
 
             <!-- Hasil: tab GitHub dibuka -->

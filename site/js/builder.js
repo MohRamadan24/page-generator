@@ -21,6 +21,13 @@ const KUNCI_DRAF = "pembuat-halaman:draf:v1";
 const MAKS_URL_ISSUE = 7000;
 const REPO = window.CONFIG?.REPO ?? "";
 const REPO_VALID = /^[\w.-]+\/[\w.-]+$/.test(REPO);
+// Jalur Worker (tanpa akun GitHub) aktif bila API dan site key Turnstile diisi di config.js.
+const API = window.CONFIG?.API ?? "";
+const SITEKEY = window.CONFIG?.TURNSTILE_SITEKEY ?? "";
+const API_VALID = /^https:\/\/[\w.-]+(:\d+)?$/.test(API) && /^[\w-]{10,}$/.test(SITEKEY);
+const RE_KODE = /^[A-Za-z0-9_-]{22}$/;
+const KUNCI_KODE = (id) => `pembuat-halaman:kode:${id}`;
+let pakaiWorker = API_VALID; // halaman lama yang dibuat lewat Issue tetap diedit lewat Issue
 
 // Mode edit: builder.html?edit=<id> memuat halaman yang sudah ada.
 const mentahEdit = new URLSearchParams(location.search).get("edit");
@@ -519,8 +526,174 @@ async function salinDanLaporkan(json) {
   umumkan(ok ? "Data disalin ke clipboard." : "Gagal menyalin otomatis.");
 }
 
+// ---------- Kirim lewat Worker ----------
+
+let tokenCaptcha = "";
+let idWidget = null;
+let sedangKirim = false;
+
+function siapkanCaptcha() {
+  const kotak = $("turnstile");
+  kotak.hidden = false;
+  window.onTurnstileSiap = () => {
+    idWidget = window.turnstile.render(kotak, {
+      sitekey: SITEKEY,
+      language: "id",
+      callback: (t) => {
+        tokenCaptcha = t;
+      },
+      "expired-callback": () => {
+        tokenCaptcha = "";
+      },
+      "error-callback": () => {
+        tokenCaptcha = "";
+      },
+    });
+  };
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileSiap";
+  s.async = true;
+  document.head.append(s);
+}
+
+function resetCaptcha() {
+  tokenCaptcha = "";
+  if (idWidget !== null) window.turnstile?.reset(idWidget);
+}
+
+function aturTampilanJalur() {
+  $("catatan-worker").hidden = !pakaiWorker;
+  $("catatan-issue").hidden = pakaiWorker;
+  if (pakaiWorker) siapkanCaptcha();
+}
+
+// Pesan tetap per kode status dari Worker.
+const GALAT_WORKER = {
+  400: "Permintaan ditolak. Periksa kembali isian dan kode edit.",
+  403: "Verifikasi anti-robot gagal. Coba centang ulang lalu kirim lagi.",
+  413: "Data terlalu besar (maksimal 20 KB).",
+  429: "Terlalu banyak kiriman. Tunggu satu menit lalu coba lagi.",
+};
+
+const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function tampilkanHasilWorker(judul, status) {
+  $("hasil-worker-judul").textContent = judul;
+  $("hasil-worker-status").textContent = status;
+}
+
+async function kirimWorker(d, aksi) {
+  if (sedangKirim) return;
+  const kode = $("kode-edit").value.trim();
+  const galat = aksi === "hapus" ? [] : periksa(d);
+  if (aksi !== "buat" && !RE_KODE.test(kode)) galat.push({ pesan: "Isi kode edit halaman ini (22 karakter).", target: "kode-edit" });
+  if (!tokenCaptcha) galat.push({ pesan: "Selesaikan verifikasi anti-robot dulu.", target: "turnstile" });
+  tampilkanGalat(galat);
+  for (const id of ["hasil-buka", "hasil-salin", "hasil-worker", "hasil-worker-kode", "hasil-worker-tautan", "hasil-worker-kelola"]) $(id).hidden = true;
+  if (galat.length) {
+    umumkan(`Ada ${galat.length} hal yang perlu dibenahi.`);
+    return;
+  }
+
+  const badan = { aksi, turnstile: tokenCaptcha };
+  if (aksi !== "hapus") badan.data = d;
+  if (aksi !== "buat") Object.assign(badan, { id: String(idEdit), kode });
+
+  sedangKirim = true;
+  $("tombol-buat").disabled = true;
+  let res;
+  let j = {};
+  try {
+    res = await fetch(`${API}/kirim`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(badan) });
+    j = await res.json().catch(() => ({}));
+  } catch (err) {
+    console.warn("Gagal menghubungi Worker:", err);
+  } finally {
+    resetCaptcha();
+    sedangKirim = false;
+    $("tombol-buat").disabled = false;
+  }
+  if (!res?.ok || typeof j.tiket !== "string") {
+    const pesan = res ? (GALAT_WORKER[res.status] ?? "Server sedang gangguan. Coba lagi sebentar.") : "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.";
+    tampilkanGalat([{ pesan, target: "tombol-buat" }]);
+    umumkan(pesan);
+    return;
+  }
+
+  const kotak = $("hasil-worker");
+  kotak.hidden = false;
+  if (aksi === "buat" && typeof j.kode === "string" && RE_KODE.test(j.kode)) {
+    $("kode-baru").textContent = j.kode;
+    $("hasil-worker-kode").hidden = false;
+  }
+  tampilkanHasilWorker(
+    aksi === "hapus" ? "🗑️ Permintaan hapus terkirim" : aksi === "edit" ? "🛠️ Perubahan terkirim" : "🎉 Halamanmu sedang dibuat",
+    "Sedang diproses… (biasanya kurang dari satu menit)",
+  );
+  kotak.focus();
+  if (aksi === "buat") konfeti();
+  pantau(j.tiket, aksi, aksi === "buat" ? j.kode : kode);
+}
+
+async function pantau(tiket, aksi, kode) {
+  for (let i = 0; i < 40; i++) {
+    await jeda(i === 0 ? 8000 : 6000);
+    let s;
+    try {
+      const r = await fetch(`${API}/status?tiket=${tiket}`, { cache: "no-store" });
+      if (!r.ok) continue;
+      s = await r.json();
+    } catch {
+      continue;
+    }
+    if (s.status === "gagal") {
+      const teks =
+        aksi === "buat"
+          ? "Halaman ditolak oleh pemeriksa data. Periksa isian lalu kirim ulang."
+          : "Ditolak: kode edit salah, atau data tidak valid.";
+      tampilkanHasilWorker("⚠️ Tidak berhasil", teks);
+      umumkan(teks);
+      return;
+    }
+    if (s.status !== "ok") continue;
+
+    const id = aksi === "buat" ? (Number.isInteger(s.id) && s.id > 0 ? s.id : null) : idEdit;
+    if (aksi === "hapus") {
+      try {
+        localStorage.removeItem(KUNCI_KODE(id));
+      } catch {}
+      tampilkanHasilWorker("🗑️ Halaman dihapus", "Dalam 1 sampai 2 menit halaman hilang dari situs.");
+      umumkan("Halaman dihapus.");
+      return;
+    }
+    if (id) {
+      try {
+        localStorage.setItem(KUNCI_KODE(id), kode);
+        if (aksi === "buat") localStorage.removeItem(KUNCI_DRAF);
+      } catch {}
+      $("tautan-halaman-baru").href = `page.html?id=${id}`;
+      $("tautan-halaman-baru").textContent = `Buka halaman #${id}`;
+      $("hasil-worker-tautan").hidden = false;
+      const kelola = new URL(`builder.html?edit=${id}`, location.href);
+      kelola.hash = `kode=${kode}`;
+      $("tautan-kelola").href = kelola.href;
+      $("tautan-kelola").textContent = kelola.href;
+      $("hasil-worker-kelola").hidden = false;
+    }
+    const teks = `${aksi === "buat" ? "Halaman dibuat" : "Perubahan disimpan"}. Bisa dibuka dalam sekitar 1 menit (setelah situs diperbarui).`;
+    tampilkanHasilWorker(aksi === "buat" ? "🎉 Halamanmu jadi!" : "✅ Perubahan disimpan", teks);
+    umumkan(teks);
+    return;
+  }
+  tampilkanHasilWorker("⏳ Masih diproses", "Prosesnya lebih lama dari biasanya. Coba buka halamannya lagi beberapa menit lagi.");
+}
+
 function kirim() {
   const d = dataKirim();
+  if (pakaiWorker) {
+    kirimWorker(d, idEdit ? "edit" : "buat");
+    return;
+  }
   const galat = periksa(d);
   if (!REPO_VALID) galat.push({ pesan: "Konfigurasi situs belum lengkap (REPO di config.js). Hubungi pemilik situs.", target: "tombol-buat" });
   tampilkanGalat(galat);
@@ -626,6 +799,17 @@ form.addEventListener("submit", (e) => {
   kirim();
 });
 
+$("tombol-salin-kode").addEventListener("click", async () => {
+  const ok = await salinTeks($("kode-baru").textContent);
+  umumkan(ok ? "Kode edit disalin." : "Gagal menyalin. Salin manual.");
+  $("tombol-salin-kode").textContent = ok ? "Tersalin ✓" : "Salin manual";
+});
+
+$("tombol-hapus-worker").addEventListener("click", () => {
+  if (!idEdit || !window.confirm(`Hapus halaman #${idEdit}? Tindakan ini tidak bisa dibatalkan.`)) return;
+  kirimWorker(null, "hapus");
+});
+
 $("tombol-salin-lagi").addEventListener("click", () => salinDanLaporkan($("json-cadangan").value));
 
 $("tombol-contoh").addEventListener("click", () => {
@@ -675,16 +859,34 @@ async function mulaiModeEdit() {
     console.warn("Gagal memuat halaman untuk diedit:", err);
     const gagalId = idEdit;
     idEdit = null;
+    aturTampilanJalur();
     isiSemua(muatDraf() ?? stateAwal());
     tampilkanGalat([{ pesan: `Halaman ${gagalId} tidak ditemukan, jadi editor dibuka untuk halaman baru.`, target: "judul" }], false);
     return;
   }
+  pakaiWorker = API_VALID && typeof d.kode_hash === "string";
+  if (pakaiWorker) {
+    // Kode bisa datang dari tautan kelola (#kode=...) atau dari peramban ini.
+    const dariTautan = new URLSearchParams(location.hash.slice(1)).get("kode") ?? "";
+    let tersimpan = "";
+    try {
+      tersimpan = localStorage.getItem(KUNCI_KODE(idEdit)) ?? "";
+    } catch {}
+    const kode = RE_KODE.test(dariTautan) ? dariTautan : RE_KODE.test(tersimpan) ? tersimpan : "";
+    $("kode-edit").value = kode;
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    $("kotak-kode").hidden = false;
+    $("tombol-hapus-worker").hidden = false;
+    $("tautan-hapus").hidden = true;
+  }
+  aturTampilanJalur();
   document.body.classList.add("mode-edit");
   document.title = `Edit halaman ${idEdit} · Pembuat Halaman`;
   $("label-mode").textContent = `Edit halaman #${idEdit}`;
   $("judul-mode").replaceChildren("Poles halamanmu ", el("span", { class: "sorot" }, "lagi"), " 🛠️");
-  $("sub-mode").textContent =
-    "Ubah isi lalu kirim perubahan lewat GitHub. Hanya pembuat halaman (akun GitHub yang sama) atau pengelola situs yang bisa menyimpan perubahan.";
+  $("sub-mode").textContent = pakaiWorker
+    ? "Ubah isi lalu kirim perubahan. Perlu kode edit yang kamu dapat saat membuat halaman."
+    : "Ubah isi lalu kirim perubahan lewat GitHub. Hanya pembuat halaman (akun GitHub yang sama) atau pengelola situs yang bisa menyimpan perubahan.";
   $("teks-tombol-buat").textContent = "Kirim perubahan";
   $("terbit-judul-teks").textContent = "Simpan perubahan";
   $("tautan-lihat").href = `page.html?id=${idEdit}`;
@@ -694,5 +896,8 @@ async function mulaiModeEdit() {
 }
 
 if (idEdit) mulaiModeEdit();
-else isiSemua(muatDraf() ?? stateAwal());
+else {
+  aturTampilanJalur();
+  isiSemua(muatDraf() ?? stateAwal());
+}
 pasangEfek(document);

@@ -672,3 +672,32 @@
 .mode-edit #tombol-reset {
   display: none;
 }
+
+/* ---------- Jalur Worker: kode edit dan captcha ---------- */
+.kotak-kode {
+  max-width: 26rem;
+  margin-top: 1rem;
+}
+
+.kotak-kode__bantu {
+  margin-top: 0.35rem;
+  color: var(--teks-lembut);
+  font-size: 0.85rem;
+}
+
+.turnstile {
+  min-height: 65px;
+  margin-bottom: 1rem;
+}
+
+.kode-baru {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border: 2px dashed var(--teks);
+  border-radius: 10px;
+  background: var(--kartu);
+  font-size: 1.05rem;
+  font-weight: 700;
+  word-break: break-all;
+  user-select: all;
+}

@@ -13,12 +13,13 @@ Situs non-komersial untuk membuat **halaman link-in-bio berbasis kartu** (teks, 
 4. [Menjalankan dan menguji secara lokal](#menjalankan-dan-menguji-secara-lokal)
 5. [Uji end to end setelah pemasangan](#uji-end-to-end-setelah-pemasangan)
 6. [Edit dan hapus halaman](#edit-dan-hapus-halaman)
-7. [Moderasi dan pemeliharaan](#moderasi-dan-pemeliharaan)
-8. [Format data dan batas](#format-data-dan-batas)
-9. [Keputusan kecil yang diambil](#keputusan-kecil-yang-diambil)
-10. [Keamanan: bagaimana injeksi lewat isi Issue dicegah](#keamanan-bagaimana-injeksi-lewat-isi-issue-dicegah)
-11. [Batasan yang diketahui](#batasan-yang-diketahui)
-12. [Pemecahan masalah](#pemecahan-masalah)
+7. [Jalur Cloudflare Worker (tanpa akun GitHub)](#jalur-cloudflare-worker-tanpa-akun-github)
+8. [Moderasi dan pemeliharaan](#moderasi-dan-pemeliharaan)
+9. [Format data dan batas](#format-data-dan-batas)
+10. [Keputusan kecil yang diambil](#keputusan-kecil-yang-diambil)
+11. [Keamanan: bagaimana injeksi lewat isi Issue dicegah](#keamanan-bagaimana-injeksi-lewat-isi-issue-dicegah)
+12. [Batasan yang diketahui](#batasan-yang-diketahui)
+13. [Pemecahan masalah](#pemecahan-masalah)
 
 ## Cara kerja
 ```
@@ -160,6 +161,36 @@ Cara kerjanya:
 - Setiap deploy menyalin `site/` ke `_site/`, memvalidasi ulang semua berkas data, dan menyusun ulang `index.json`. Kalau pemilik salah ketik saat mengedit JSON manual, berkas itu **dilewati** (muncul sebagai peringatan di log Actions) dan situs tetap terbit. Perbaiki berkasnya, maka halaman muncul lagi pada deploy berikutnya.
 - Akun yang diblokir tidak bisa mengedit atau menghapus lewat Issue, walau pembuat halaman.
 - Repo ini publik, jadi isi lama halaman yang diedit atau dihapus tetap tercatat di riwayat git.
+
+## Jalur Cloudflare Worker (tanpa akun GitHub)
+
+Bila `API` dan `TURNSTILE_SITEKEY` diisi di `site/config.js`, editor mengirim halaman lewat Worker di folder `worker/`, bukan lewat Issue:
+
+```
+builder.html ──POST /kirim──▶ Worker (captcha Turnstile + batas laju per IP)
+             ──repository_dispatch──▶ worker-halaman.yml ──▶ add_page.py ──▶ commit + deploy
+builder.html ──GET /status?tiket=…──▶ Worker ──▶ GitHub API (hasil run + nomor halaman)
+```
+
+- Pengunjung **tidak perlu akun GitHub**. Saat membuat halaman, Worker memberi **kode edit** acak (128 bit) yang tampil sekali. Yang disimpan di data hanya hash SHA-256-nya (`kode_hash`); kode mentah tidak pernah sampai ke GitHub.
+- Edit dan hapus dilakukan di editor (`builder.html?edit=<id>`) dengan kode itu. Tautan kelola `builder.html?edit=<id>#kode=…` mengisi kode otomatis (bagian `#` tidak dikirim ke server).
+- Halaman dari Worker punya `pemilik` kosong. Halaman lama dari Issue tetap diedit lewat Issue. Pemilik repo tetap bisa memakai Issue `[Edit]`/`[Hapus]`, workflow **Hapus halaman**, atau mengedit JSON langsung untuk halaman mana pun.
+- Jalur Issue tetap ada sebagai cadangan: kosongkan `API` di `config.js` untuk kembali memakainya.
+
+### Pemasangan Worker
+1. **Token GitHub** (fine-grained): hanya repo ini, izin **Contents: Read and write** dan **Actions: Read-only**.
+2. **Turnstile**: buat widget untuk hostname situs, mode *Managed*. Site key ke `site/config.js`, secret key ke Worker.
+3. **Worker** di Cloudflare: *Workers & Pages* → *Create application* → *Import a repository* → pilih repo ini, lalu atur:
+   - **Project name:** `halaman-api` (harus sama dengan `name` di `worker/wrangler.toml`)
+   - **Root directory / Path:** `worker`
+   - **Build watch paths** (Settings → Build): include `worker/*`. Wajib, agar commit data halaman tidak memicu build.
+4. Di Worker → *Settings* → *Variables and Secrets*, tambahkan **Secret** `GITHUB_TOKEN` dan `TURNSTILE_SECRET`. `REPO` dan `ASAL_DIIZINKAN` diatur di `wrangler.toml` (nilai di sana menimpa dashboard saat deploy).
+5. Domain `api.<domain>` dipasang otomatis dari `routes` di `wrangler.toml`. Pastikan alamat ini juga ada di `connect-src` CSP `site/builder.html`.
+6. Uji: buka `https://api.<domain>/`, harus membalas `{"ok":true,...}`.
+
+Alternatif tanpa Git: buat Worker *Hello World*, lalu tempel isi `worker/src/index.js` di *Edit code*. Dengan cara ini binding batas laju tidak terpasang (Worker tetap jalan; captcha masih aktif), dan `REPO` serta `ASAL_DIIZINKAN` harus diisi sebagai variabel di dashboard.
+
+Biaya: paket gratis Cloudflare (100.000 request/hari) dan GitHub Actions (gratis untuk repo publik) sudah cukup.
 
 ## Moderasi dan pemeliharaan
 - **Moderasi otomatis.** Semua aturan di `scripts/add_page.py`: batas panjang, hanya `https`, maksimal 10 halaman per akun, 5000 halaman total, akun GitHub minimal berumur 7 hari, akun bot ditolak.

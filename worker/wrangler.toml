@@ -1,0 +1,26 @@
+# Cloudflare Worker: perantara antara editor (builder.html) dan GitHub Actions.
+# Rahasia (JANGAN ditulis di sini), isi lewat dashboard: Settings → Variables and Secrets:
+#   GITHUB_TOKEN      token fine-grained: repo ini saja, Contents: Read and write, Actions: Read-only
+#   TURNSTILE_SECRET  secret key widget Turnstile
+name = "halaman-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+routes = [{ pattern = "api.trinitymerge.my.id", custom_domain = true }]
+
+# Nilai biasa (bukan rahasia). Saat deploy, nilai di sini menimpa yang di dashboard.
+[vars]
+REPO = "MohRamadan24/page-generator"
+# Origin yang boleh memanggil API. Pisahkan dengan koma bila lebih dari satu.
+ASAL_DIIZINKAN = "https://pager.trinitymerge.my.id"
+
+# Batas laju per IP (gratis). period hanya boleh 10 atau 60 detik.
+[[ratelimits]]
+name = "BATAS_KIRIM"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
+[[ratelimits]]
+name = "BATAS_STATUS"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
