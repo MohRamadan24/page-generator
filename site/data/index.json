@@ -1,3 +1,14 @@
 [
-  { "id": 1, "judul": "Halaman Contoh", "tema": "sunny", "dibuat": "2026-12-05T08:00:00Z" }
+  {
+    "id": 1,
+    "judul": "Halaman Contoh",
+    "tema": "sunny",
+    "dibuat": "2026-12-05T08:00:00Z"
+  },
+  {
+    "id": 2,
+    "judul": "Trinity Merge",
+    "tema": "bubblegum",
+    "dibuat": "2026-12-05T09:59:10Z"
+  }
 ]
