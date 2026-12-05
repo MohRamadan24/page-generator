@@ -1,0 +1,70 @@
+/*
+ * Empat tema preset. Atribut data-tema boleh dipasang di <body> (halaman
+ * pengguna) atau di elemen mana pun (pratinjau di builder, kartu galeri).
+ *
+ * Variabel:
+ *   --bg, --bg-2        latar dan latar sekunder (gradien)
+ *   --teks              warna teks utama, juga "tinta" garis dan bayangan
+ *   --teks-lembut       teks sekunder (tetap lolos WCAG AA di atas --bg dan --kartu)
+ *   --aksen-1/2/3       aksen berani; teks di atasnya memakai --teks
+ *   --kartu             latar kartu
+ *   --bayangan          bayangan tegas bergaya stiker
+ *   --titik             warna pola titik latar
+ */
+
+:root,
+[data-tema="sunny"] {
+  --bg: #fff7e6;
+  --bg-2: #ffe9c7;
+  --teks: #2a1a12;
+  --teks-lembut: #5e4436;
+  --aksen-1: #ffc531;
+  --aksen-2: #ff7a5c;
+  --aksen-3: #ffd3c4;
+  --kartu: #ffffff;
+  --bayangan: 6px 6px 0 var(--teks);
+  --titik: rgba(255, 122, 92, 0.28);
+}
+
+[data-tema="bubblegum"] {
+  --bg: #fff0f7;
+  --bg-2: #f6e4ff;
+  --teks: #2b1236;
+  --teks-lembut: #5f3b6c;
+  --aksen-1: #ff8fc8;
+  --aksen-2: #b69cff;
+  --aksen-3: #ffd6ea;
+  --kartu: #ffffff;
+  --bayangan: 6px 6px 0 var(--teks);
+  --titik: rgba(182, 156, 255, 0.35);
+}
+
+[data-tema="mint"] {
+  --bg: #eefbf5;
+  --bg-2: #def3ff;
+  --teks: #0f2b2a;
+  --teks-lembut: #2f5552;
+  --aksen-1: #5fe3b4;
+  --aksen-2: #6cb8ff;
+  --aksen-3: #c9f5e4;
+  --kartu: #ffffff;
+  --bayangan: 6px 6px 0 var(--teks);
+  --titik: rgba(95, 227, 180, 0.4);
+}
+
+[data-tema="sky"] {
+  --bg: #eef6ff;
+  --bg-2: #fff4cc;
+  --teks: #10233f;
+  --teks-lembut: #34496b;
+  --aksen-1: #7cc7ff;
+  --aksen-2: #ffd23f;
+  --aksen-3: #d3e9ff;
+  --kartu: #ffffff;
+  --bayangan: 6px 6px 0 var(--teks);
+  --titik: rgba(124, 199, 255, 0.45);
+}
+
+[data-tema] {
+  color: var(--teks);
+}

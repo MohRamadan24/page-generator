@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#fff7e6" />
+    <title>Editor halaman · Pembuat Halaman</title>
+    <meta name="description" content="Susun halaman link-in-bio dengan kartu dan tema ceria, lalu terbitkan lewat GitHub." />
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400..700&display=swap"
+    />
+    <link rel="stylesheet" href="css/themes.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/page.css" />
+    <link rel="stylesheet" href="css/builder.css" />
+
+    <script src="config.js" defer></script>
+    <script type="module" src="js/builder.js"></script>
+  </head>
+  <body>
+    <a class="lewati" href="#editor">Lewati ke editor</a>
+
+    <div class="latar" aria-hidden="true">
+      <div class="pola-titik"></div>
+      <div class="blob blob--1"></div>
+      <div class="blob blob--2"></div>
+    </div>
+
+    <header class="navbar">
+      <a class="navbar__logo" href="./" data-magnet><span class="navbar__logo-ikon" aria-hidden="true">🧁</span> Pembuat Halaman</a>
+      <nav class="navbar__menu" aria-label="Navigasi utama">
+        <a href="./#galeri">Galeri</a>
+        <a href="page.html?id=1">Contoh</a>
+      </nav>
+    </header>
+
+    <main id="editor" class="builder" tabindex="-1">
+      <div class="builder__kepala">
+        <p class="label-kecil">Editor halaman</p>
+        <h1 class="builder__judul">Racik halamanmu <span class="sorot">sendiri</span> ✨</h1>
+        <p class="builder__sub">Isi profil, pilih tema, susun kartu. Pratinjau langsung berubah saat kamu mengetik. Drafmu tersimpan otomatis di peramban ini.</p>
+      </div>
+
+      <div class="builder__tata">
+        <!-- Pratinjau (di atas pada ponsel, kanan pada desktop) -->
+        <aside class="pratinjau" aria-labelledby="pratinjau-judul">
+          <div class="pratinjau__kepala">
+            <h2 id="pratinjau-judul" class="pratinjau__judul"><span class="titik-hidup" aria-hidden="true"></span> Pratinjau langsung</h2>
+            <button type="button" class="tombol tombol--putih tombol--kecil pratinjau__perbesar" id="tombol-perbesar" aria-expanded="false" aria-controls="pratinjau-layar">Perbesar</button>
+          </div>
+          <div class="pratinjau__ponsel">
+            <div id="pratinjau-layar" class="pratinjau__layar" data-tema="sunny" tabindex="0" role="region" aria-label="Pratinjau halaman (hanya tampilan)" aria-describedby="pratinjau-ket">
+              <div id="pratinjau-isi" class="pratinjau__isi halaman" inert></div>
+            </div>
+            <p id="pratinjau-ket" class="sr-only">Pratinjau visual. Isinya sama dengan formulir di bawah dan tidak bisa diklik.</p>
+          </div>
+        </aside>
+
+        <form id="form-halaman" class="form" novalidate>
+          <!-- 1. Profil -->
+          <fieldset class="panel">
+            <legend class="panel__judul"><span class="panel__nomor" aria-hidden="true">1</span> Profil</legend>
+            <div class="isian">
+              <div class="isian__baris">
+                <label for="judul">Judul halaman <span class="wajib">(wajib)</span></label>
+                <span class="hitung" id="hitung-judul" aria-live="off">0/60</span>
+              </div>
+              <input id="judul" name="judul" type="text" autocomplete="off" placeholder="Mis. Toko Kue Ani" aria-describedby="hitung-judul" required />
+            </div>
+            <div class="isian">
+              <div class="isian__baris">
+                <label for="bio">Bio singkat</label>
+                <span class="hitung" id="hitung-bio">0/200</span>
+              </div>
+              <textarea id="bio" name="bio" rows="3" placeholder="Ceritakan dirimu dalam satu atau dua kalimat." aria-describedby="hitung-bio"></textarea>
+            </div>
+          </fieldset>
+
+          <!-- 2. Tema -->
+          <fieldset class="panel">
+            <legend class="panel__judul"><span class="panel__nomor" aria-hidden="true">2</span> Tema</legend>
+            <div class="pilih-tema" id="pilih-tema">
+              <label class="tema-opsi" data-tema="sunny">
+                <input type="radio" name="tema" value="sunny" checked />
+                <span class="tema-opsi__contoh" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="tema-opsi__nama">Sunny <span aria-hidden="true">🌞</span></span>
+              </label>
+              <label class="tema-opsi" data-tema="bubblegum">
+                <input type="radio" name="tema" value="bubblegum" />
+                <span class="tema-opsi__contoh" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="tema-opsi__nama">Bubblegum <span aria-hidden="true">🍬</span></span>
+              </label>
+              <label class="tema-opsi" data-tema="mint">
+                <input type="radio" name="tema" value="mint" />
+                <span class="tema-opsi__contoh" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="tema-opsi__nama">Mint <span aria-hidden="true">🌿</span></span>
+              </label>
+              <label class="tema-opsi" data-tema="sky">
+                <input type="radio" name="tema" value="sky" />
+                <span class="tema-opsi__contoh" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="tema-opsi__nama">Sky <span aria-hidden="true">☁️</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- 3. Kartu -->
+          <fieldset class="panel">
+            <legend class="panel__judul"><span class="panel__nomor" aria-hidden="true">3</span> Kartu <span class="hitung hitung--kartu" id="hitung-kartu">0/12</span></legend>
+            <ol class="daftar-editor" id="daftar-editor" aria-label="Daftar kartu"></ol>
+            <div class="tambah-kartu" role="group" aria-labelledby="tambah-kartu-label">
+              <p id="tambah-kartu-label" class="tambah-kartu__label">Tambah kartu:</p>
+              <button type="button" class="chip" data-tambah="teks"><span aria-hidden="true">📝</span> Teks</button>
+              <button type="button" class="chip" data-tambah="link"><span aria-hidden="true">🔗</span> Link</button>
+              <button type="button" class="chip" data-tambah="gambar"><span aria-hidden="true">🖼️</span> Gambar</button>
+              <button type="button" class="chip" data-tambah="youtube"><span aria-hidden="true">▶️</span> YouTube</button>
+              <button type="button" class="chip" data-tambah="kontak"><span aria-hidden="true">💬</span> Kontak</button>
+            </div>
+          </fieldset>
+
+          <!-- 4. Terbitkan -->
+          <section class="panel panel--terbit" aria-labelledby="terbit-judul">
+            <h2 id="terbit-judul" class="panel__judul"><span class="panel__nomor" aria-hidden="true">4</span> Terbitkan</h2>
+            <ul class="catatan">
+              <li><span aria-hidden="true">🐙</span> <span>Kamu perlu <strong>akun GitHub</strong>. Halaman dikirim sebagai Issue di repositori proyek.</span></li>
+              <li><span aria-hidden="true">⏱️</span> <span>Halaman muncul sekitar <strong>1 sampai 2 menit</strong> setelah Issue dikirim. Bot akan membalas dengan alamatnya.</span></li>
+              <li><span aria-hidden="true">🌍</span> <span>Semua data bersifat <strong>publik</strong>, termasuk nama akun GitHub-mu. Jangan isi data pribadi yang sensitif.</span></li>
+              <li><span aria-hidden="true">✏️</span> <span>Halaman tidak bisa diedit. Untuk mengubah, buat halaman baru.</span></li>
+            </ul>
+
+            <div id="daftar-galat" class="galat-form" role="alert" hidden></div>
+
+            <div class="terbit__aksi">
+              <button type="submit" class="tombol tombol--besar" id="tombol-buat" data-magnet>Buat halaman <span aria-hidden="true">🚀</span></button>
+              <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-contoh">Isi contoh</button>
+              <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-reset">Mulai dari awal</button>
+            </div>
+
+            <!-- Hasil: tab GitHub dibuka -->
+            <div id="hasil-buka" class="hasil" hidden tabindex="-1">
+              <p class="hasil__judul"><span aria-hidden="true">🎉</span> Formulir GitHub sudah dibuka di tab baru</p>
+              <ol>
+                <li>Masuk ke GitHub bila diminta.</li>
+                <li>Tekan <strong>Submit new issue</strong> tanpa mengubah kolom Data.</li>
+                <li>Tunggu balasan bot berisi alamat halamanmu (1 sampai 2 menit).</li>
+              </ol>
+              <p>Tab tidak terbuka? <a id="tautan-issue" href="./" target="_blank" rel="noopener noreferrer">Buka formulir GitHub<span class="sr-only"> (tab baru)</span></a></p>
+            </div>
+
+            <!-- Hasil: data terlalu panjang untuk URL -->
+            <div id="hasil-salin" class="hasil hasil--salin" hidden tabindex="-1">
+              <p class="hasil__judul"><span aria-hidden="true">📋</span> Datanya panjang, jadi kita salin-tempel</p>
+              <p id="status-salin" class="hasil__status"></p>
+              <ol>
+                <li>Data halaman (JSON) <span id="status-salin-langkah">sudah disalin ke clipboard</span>.</li>
+                <li>Buka formulir GitHub di bawah, lalu <strong>tempel di kolom Data</strong>.</li>
+                <li>Tekan <strong>Submit new issue</strong>.</li>
+              </ol>
+              <div class="terbit__aksi">
+                <a id="tautan-issue-kosong" class="tombol" href="./" target="_blank" rel="noopener noreferrer">Buka formulir GitHub<span class="sr-only"> (tab baru)</span></a>
+                <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-salin-lagi">Salin lagi</button>
+              </div>
+              <label class="label-kecil" for="json-cadangan">Data (bisa disalin manual)</label>
+              <textarea id="json-cadangan" class="json-cadangan" rows="5" readonly></textarea>
+            </div>
+          </section>
+        </form>
+      </div>
+    </main>
+
+    <p id="pengumum" class="sr-only" aria-live="polite"></p>
+
+    <footer class="kaki-sederhana">
+      <p>Pembuat Halaman · proyek non-komersial · <a href="./">Beranda</a></p>
+    </footer>
+  </body>
+</html>

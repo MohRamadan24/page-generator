@@ -1,0 +1,15 @@
+{
+  "id": 1,
+  "pemilik": "MohRamadan24",
+  "judul": "Halaman Contoh",
+  "bio": "Ini halaman contoh yang memakai semua jenis kartu. Buat halamanmu sendiri lewat editor!",
+  "tema": "sunny",
+  "kartu": [
+    { "tipe": "teks", "isi": "Halo! 👋\nSelamat datang di halaman contoh. Setiap kotak di bawah ini adalah kartu." },
+    { "tipe": "link", "label": "Buka editor halaman", "url": "https://github.com/MohRamadan24/page-generator", "emoji": "✨" },
+    { "tipe": "gambar", "url": "https://picsum.photos/id/1025/800/600", "alt": "Anjing pug berselimut di alam terbuka" },
+    { "tipe": "youtube", "id": "dQw4w9WgXcQ" },
+    { "tipe": "kontak", "email": "halo@example.com", "whatsapp": "+628123456789" }
+  ],
+  "dibuat": "2026-12-05T08:00:00Z"
+}

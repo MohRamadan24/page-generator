@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#fff7e6" />
+    <title>Pembuat Halaman · Satu tautan untuk semua ceritamu</title>
+    <meta
+      name="description"
+      content="Buat halaman link-in-bio yang ceria dengan kartu teks, link, gambar, video, dan kontak. Gratis, tanpa server, terbit lewat GitHub."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pembuat Halaman · Satu tautan untuk semua ceritamu" />
+    <meta property="og:description" content="Racik halaman link-in-bio yang ceria dalam beberapa menit. Gratis dan non-komersial." />
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400..700&display=swap"
+    />
+    <link rel="stylesheet" href="css/themes.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/home.css" />
+
+    <script src="config.js" defer></script>
+    <script type="module" src="js/home.js"></script>
+  </head>
+  <body>
+    <a class="lewati" href="#isi">Lewati ke isi</a>
+
+    <div class="latar" aria-hidden="true">
+      <div class="pola-titik"></div>
+      <div class="blob blob--1"></div>
+      <div class="blob blob--2"></div>
+      <div class="blob blob--3"></div>
+    </div>
+
+    <header class="navbar">
+      <a class="navbar__logo" href="./" data-magnet><span class="navbar__logo-ikon" aria-hidden="true">🧁</span> Pembuat Halaman</a>
+      <nav class="navbar__menu" aria-label="Navigasi utama">
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#galeri">Galeri</a>
+        <a class="tombol tombol--kecil" href="builder.html" data-magnet>Buat<span class="sembunyi-sempit"> halaman</span><span class="tampil-sempit" aria-hidden="true"> ✨</span></a>
+      </nav>
+    </header>
+
+    <main id="isi" tabindex="-1">
+      <!-- ============ HERO ============ -->
+      <section class="hero" aria-labelledby="hero-judul">
+        <div class="hero__teks">
+          <p class="lencana" data-reveal data-i="0"><span aria-hidden="true">✨</span> Gratis · Non-komersial · Tanpa server</p>
+          <h1 id="hero-judul" class="hero__judul" data-reveal data-i="1">
+            <span class="sr-only">Satu tautan untuk semua ceritamu.</span>
+            <span aria-hidden="true">
+              Satu tautan<br />
+              untuk semua<br />
+              <span class="putar-kata"><span class="putar-kata__isi" id="putar-kata">ceritamu</span></span><span class="hero__titik">.</span>
+            </span>
+          </h1>
+          <p class="hero__sub" data-reveal data-i="2">
+            Racik halaman link-in-bio yang ceria: kartu teks, link, gambar, video YouTube, dan kontak dengan empat tema rasa permen. Pasang di bio Instagram atau TikTok-mu.
+          </p>
+          <div class="hero__aksi" data-reveal data-i="3">
+            <a class="tombol tombol--besar" href="builder.html" data-magnet>Mulai meracik <span aria-hidden="true">→</span></a>
+            <a class="tombol tombol--putih" href="#galeri" data-magnet>Intip galeri <span aria-hidden="true">👀</span></a>
+          </div>
+          <ul class="hero__fakta" data-reveal data-i="4" aria-label="Keunggulan">
+            <li><strong>4</strong> tema ceria</li>
+            <li><strong>5</strong> jenis kartu</li>
+            <li><strong>1–2</strong> menit terbit</li>
+          </ul>
+        </div>
+
+        <div class="hero__seni" aria-hidden="true">
+          <div class="mini mini--1" data-tema="sunny">
+            <span class="mini__avatar">A</span>
+            <span class="mini__judul">Ani Bakery</span>
+            <span class="mini__baris mini__baris--1">🍰 Menu hari ini</span>
+            <span class="mini__baris mini__baris--2">📸 Instagram</span>
+            <span class="mini__baris mini__baris--3">💬 WhatsApp</span>
+          </div>
+          <div class="mini mini--2" data-tema="bubblegum">
+            <span class="mini__avatar">R</span>
+            <span class="mini__judul">Rara Ilustrasi</span>
+            <span class="mini__baris mini__baris--1">🎨 Portofolio</span>
+            <span class="mini__baris mini__baris--2">🛒 Toko stiker</span>
+            <span class="mini__baris mini__baris--3">▶️ Proses gambar</span>
+          </div>
+          <div class="mini mini--3" data-tema="mint">
+            <span class="mini__avatar">B</span>
+            <span class="mini__judul">Band Senja</span>
+            <span class="mini__baris mini__baris--1">🎵 Lagu baru</span>
+            <span class="mini__baris mini__baris--2">🎟️ Tiket konser</span>
+          </div>
+          <span class="stiker hero-stiker hero-stiker--1">⭐</span>
+          <span class="stiker hero-stiker hero-stiker--2">🌈</span>
+          <span class="stiker hero-stiker hero-stiker--3">💖</span>
+          <svg class="lengkung hero-lengkung" width="260" height="140" viewBox="0 0 260 140" fill="none">
+            <path d="M6 120 C 60 10, 110 10, 130 70 S 210 130, 254 24" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14" />
+          </svg>
+        </div>
+
+        <button type="button" class="tombol-pesta" id="tombol-pesta" data-magnet>
+          <svg class="tombol-pesta__cincin" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><path id="jalur-lingkar" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+            <text><textPath href="#jalur-lingkar">tekan aku ✦ tekan aku ✦ tekan aku ✦</textPath></text>
+          </svg>
+          <span class="tombol-pesta__emoji" aria-hidden="true">🎉</span>
+          <span class="sr-only">Rayakan dengan konfeti</span>
+        </button>
+      </section>
+
+      <!-- ============ MARQUEE ============ -->
+      <div class="pita" aria-hidden="true">
+        <div class="marquee pita__1">
+          <div class="marquee__isi">
+            <span>Link-in-bio</span><span>✦</span><span>Gratis</span><span>✦</span><span>Ceria</span><span>✦</span><span>Mobile-first</span><span>✦</span><span>Tanpa server</span><span>✦</span><span>Kartu-kartu lucu</span><span>✦</span>
+          </div>
+          <div class="marquee__isi">
+            <span>Link-in-bio</span><span>✦</span><span>Gratis</span><span>✦</span><span>Ceria</span><span>✦</span><span>Mobile-first</span><span>✦</span><span>Tanpa server</span><span>✦</span><span>Kartu-kartu lucu</span><span>✦</span>
+          </div>
+        </div>
+        <div class="marquee pita__2">
+          <div class="marquee__isi">
+            <span>🍓 Bubblegum</span><span>☀️ Sunny</span><span>🌿 Mint</span><span>☁️ Sky</span><span>🔗 Link</span><span>🖼️ Gambar</span><span>▶️ Video</span><span>💬 Kontak</span>
+          </div>
+          <div class="marquee__isi">
+            <span>🍓 Bubblegum</span><span>☀️ Sunny</span><span>🌿 Mint</span><span>☁️ Sky</span><span>🔗 Link</span><span>🖼️ Gambar</span><span>▶️ Video</span><span>💬 Kontak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ CARA KERJA ============ -->
+      <section class="bagian" id="cara-kerja" aria-labelledby="cara-judul">
+        <div class="bagian__kepala">
+          <p class="label-kecil" data-reveal>Cara kerja</p>
+          <h2 id="cara-judul" class="bagian__judul" data-reveal data-i="1">Tiga langkah, <span class="sorot">langsung jadi</span>.</h2>
+        </div>
+        <ol class="langkah">
+          <li class="langkah__kartu langkah__kartu--1" data-reveal data-tilt data-i="2">
+            <span class="langkah__nomor" aria-hidden="true">01</span>
+            <span class="langkah__emoji" aria-hidden="true">🎨</span>
+            <h3>Racik di editor</h3>
+            <p>Isi judul dan bio, pilih tema, lalu susun kartu. Pratinjau berubah saat kamu mengetik.</p>
+          </li>
+          <li class="langkah__kartu langkah__kartu--2" data-reveal data-tilt data-i="3">
+            <span class="langkah__nomor" aria-hidden="true">02</span>
+            <span class="langkah__emoji" aria-hidden="true">🐙</span>
+            <h3>Kirim lewat GitHub</h3>
+            <p>Tombol <em>Buat halaman</em> membuka formulir Issue yang sudah terisi. Masuk GitHub, lalu kirim.</p>
+          </li>
+          <li class="langkah__kartu langkah__kartu--3" data-reveal data-tilt data-i="4">
+            <span class="langkah__nomor" aria-hidden="true">03</span>
+            <span class="langkah__emoji" aria-hidden="true">🚀</span>
+            <h3>Bagikan tautannya</h3>
+            <p>Dalam 1 sampai 2 menit bot membalas dengan alamat halamanmu. Pasang di bio, selesai!</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ TEMA ============ -->
+      <section class="bagian bagian--tema" aria-labelledby="tema-judul">
+        <div class="bagian__kepala">
+          <p class="label-kecil" data-reveal>Pilih rasamu</p>
+          <h2 id="tema-judul" class="bagian__judul" data-reveal data-i="1">Empat tema, <span class="sorot">nol kebosanan</span>.</h2>
+        </div>
+        <ul class="tema-daftar">
+          <li class="tema-kartu" data-tema="sunny" data-reveal data-tilt data-i="2">
+            <span class="tema-kartu__emoji" aria-hidden="true">🌞</span><h3>Sunny</h3><p>Kuning matahari dan koral.</p>
+            <span class="tema-kartu__warna" aria-hidden="true"><i></i><i></i><i></i></span>
+          </li>
+          <li class="tema-kartu" data-tema="bubblegum" data-reveal data-tilt data-i="3">
+            <span class="tema-kartu__emoji" aria-hidden="true">🍬</span><h3>Bubblegum</h3><p>Merah muda dan ungu muda.</p>
+            <span class="tema-kartu__warna" aria-hidden="true"><i></i><i></i><i></i></span>
+          </li>
+          <li class="tema-kartu" data-tema="mint" data-reveal data-tilt data-i="4">
+            <span class="tema-kartu__emoji" aria-hidden="true">🌿</span><h3>Mint</h3><p>Hijau mint dan biru segar.</p>
+            <span class="tema-kartu__warna" aria-hidden="true"><i></i><i></i><i></i></span>
+          </li>
+          <li class="tema-kartu" data-tema="sky" data-reveal data-tilt data-i="5">
+            <span class="tema-kartu__emoji" aria-hidden="true">☁️</span><h3>Sky</h3><p>Biru langit dan kuning cerah.</p>
+            <span class="tema-kartu__warna" aria-hidden="true"><i></i><i></i><i></i></span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ============ GALERI ============ -->
+      <section class="bagian" id="galeri" aria-labelledby="galeri-judul">
+        <div class="bagian__kepala bagian__kepala--baris">
+          <div>
+            <p class="label-kecil" data-reveal>Galeri</p>
+            <h2 id="galeri-judul" class="bagian__judul" data-reveal data-i="1">Baru saja <span class="sorot">terbit</span>.</h2>
+          </div>
+          <p class="galeri__info" id="galeri-info" data-reveal data-i="2">Memuat galeri…</p>
+        </div>
+        <ul class="galeri" id="galeri-daftar" aria-busy="true" aria-describedby="galeri-info">
+          <li class="kerangka galeri__kerangka" aria-hidden="true"></li>
+          <li class="kerangka galeri__kerangka" aria-hidden="true"></li>
+          <li class="kerangka galeri__kerangka" aria-hidden="true"></li>
+          <li class="kerangka galeri__kerangka" aria-hidden="true"></li>
+        </ul>
+      </section>
+
+      <!-- ============ AJAKAN ============ -->
+      <section class="ajakan" aria-labelledby="ajakan-judul">
+        <span class="stiker ajakan__stiker ajakan__stiker--1" aria-hidden="true">🎈</span>
+        <span class="stiker ajakan__stiker ajakan__stiker--2" aria-hidden="true">✨</span>
+        <h2 id="ajakan-judul" class="ajakan__judul" data-reveal>Giliranmu <span class="sorot">bersinar</span>.</h2>
+        <p class="ajakan__teks" data-reveal data-i="1">Butuh akun GitHub dan beberapa menit. Sisanya biar kami yang urus.</p>
+        <a class="tombol tombol--besar tombol--putih" href="builder.html" data-magnet data-reveal data-i="2">Buat halaman sekarang <span aria-hidden="true">🚀</span></a>
+      </section>
+    </main>
+
+    <footer class="kaki-beranda">
+      <div class="kaki-beranda__isi">
+        <div>
+          <p class="kaki-beranda__logo"><span aria-hidden="true">🧁</span> Pembuat Halaman</p>
+          <p class="kaki-beranda__teks">Proyek non-komersial. Halaman dibuat oleh pengguna dan bersifat publik.</p>
+        </div>
+        <nav class="kaki-beranda__tautan" aria-label="Tautan kaki">
+          <a href="builder.html">Editor</a>
+          <a href="page.html?id=1">Halaman contoh</a>
+          <a id="tautan-repo" href="#" target="_blank" rel="noopener noreferrer" hidden>Kode di GitHub<span class="sr-only"> (tab baru)</span></a>
+          <button type="button" class="tombol-teks" id="tombol-jeda" aria-pressed="false">⏸ Jeda animasi</button>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

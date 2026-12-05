@@ -1,0 +1,48 @@
+# Deploy folder site/ ke GitHub Pages.
+# Dipanggil oleh tambah-halaman.yml lewat workflow_call, karena commit yang
+# dibuat dengan GITHUB_TOKEN tidak memicu `on: push`.
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout branch utama (termasuk commit terbaru dari bot)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Siapkan Pages
+        uses: actions/configure-pages@v5
+
+      - name: Buat halaman pratinjau sosial (site/p/<id>/)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 scripts/make_social_pages.py
+
+      - name: Unggah artefak site/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

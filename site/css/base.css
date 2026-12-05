@@ -1,0 +1,597 @@
+/*
+ * base.css: reset, token, tipografi, komponen bersama, dekorasi, dan
+ * utilitas animasi. Dipakai semua halaman. Warna berasal dari themes.css.
+ */
+
+/* ---------- Token ---------- */
+:root {
+  --font-judul: "Bricolage Grotesque", "Space Grotesk", ui-rounded, system-ui, sans-serif;
+  --font-isi: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-kecil: 14px;
+  --radius: 22px;
+  --radius-besar: 32px;
+  --garis: 2.5px solid var(--teks);
+  --pegas: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --halus: cubic-bezier(0.22, 1, 0.36, 1);
+  --lebar-isi: 1160px;
+}
+
+/* ---------- Reset ringan ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-isi);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--teks);
+  background: var(--bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+iframe,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-judul);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Aksesibilitas ---------- */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lewati {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border: var(--garis);
+  border-radius: 999px;
+  background: var(--aksen-1);
+  color: var(--teks);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lewati:focus {
+  top: 12px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--teks);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--aksen-1);
+  border-radius: 8px;
+}
+
+/* ---------- Tombol ---------- */
+.tombol {
+  --tombol-bg: var(--aksen-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0.7em 1.4em;
+  border: var(--garis);
+  border-radius: 999px;
+  background: var(--tombol-bg);
+  color: var(--teks);
+  font-family: var(--font-judul);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--teks);
+  transition:
+    transform 0.25s var(--pegas),
+    box-shadow 0.25s var(--pegas);
+}
+
+.tombol:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--teks);
+}
+
+.tombol:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--teks);
+}
+
+.tombol--2 {
+  --tombol-bg: var(--aksen-2);
+}
+
+.tombol--putih {
+  --tombol-bg: var(--kartu);
+}
+
+.tombol--kecil {
+  min-height: 40px;
+  padding: 0.4em 1em;
+  font-size: 0.95rem;
+}
+
+/* Elemen magnetik digeser JS lewat --mx/--my. */
+[data-magnet] {
+  translate: var(--mx, 0) var(--my, 0);
+  transition: translate 0.35s var(--pegas);
+}
+
+/* ---------- Navbar (beranda dan editor) ---------- */
+.navbar {
+  position: sticky;
+  top: 10px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: calc(100% - 20px);
+  max-width: var(--lebar-isi);
+  margin: 10px auto 0;
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  border: var(--garis);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kartu) 88%, transparent);
+  box-shadow: 4px 4px 0 var(--teks);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.navbar__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-judul);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar__logo-ikon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--aksen-1);
+  border: 2px solid var(--teks);
+}
+
+.navbar__menu {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.navbar__menu a {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.navbar__menu a:hover {
+  background: var(--aksen-3);
+}
+
+.navbar__menu .tombol {
+  padding: 0.45rem 1rem;
+  min-height: 40px;
+  box-shadow: 3px 3px 0 var(--teks);
+}
+
+.tampil-sempit {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .navbar__menu a:not(.tombol) {
+    display: none;
+  }
+}
+
+@media (max-width: 399px) {
+  .navbar__logo {
+    font-size: 1.05rem;
+  }
+
+  .sembunyi-sempit {
+    display: none;
+  }
+
+  .tampil-sempit {
+    display: inline;
+  }
+}
+
+/* ---------- Utilitas teks ---------- */
+.label-kecil {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sorot {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+
+.sorot::after {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  bottom: 0.06em;
+  z-index: -1;
+  height: 0.38em;
+  border-radius: 999px;
+  background: var(--aksen-1);
+  rotate: -1.5deg;
+}
+
+/* ---------- Dekorasi latar ---------- */
+.latar {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 100% 0%, var(--bg-2), transparent 60%),
+    var(--bg);
+}
+
+.pola-titik {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--titik) 1.6px, transparent 1.8px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
+}
+
+.blob {
+  position: absolute;
+  width: var(--ukuran, 420px);
+  aspect-ratio: 1;
+  border-radius: 43% 57% 62% 38% / 45% 41% 59% 55%;
+  background: radial-gradient(circle at 35% 35%, var(--warna, var(--aksen-1)) 0%, transparent 70%);
+  opacity: 0.75;
+  will-change: transform;
+  animation: blob-melayang var(--durasi, 22s) ease-in-out infinite alternate;
+}
+
+.blob--1 {
+  --warna: var(--aksen-1);
+  top: -120px;
+  left: -140px;
+}
+
+.blob--2 {
+  --warna: var(--aksen-2);
+  --ukuran: 360px;
+  --durasi: 26s;
+  top: 30%;
+  right: -160px;
+  animation-delay: -6s;
+}
+
+.blob--3 {
+  --warna: var(--aksen-3);
+  --ukuran: 480px;
+  --durasi: 30s;
+  bottom: -200px;
+  left: 20%;
+  animation-delay: -12s;
+}
+
+@keyframes blob-melayang {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(40px, -30px) rotate(40deg) scale(1.08);
+  }
+  100% {
+    transform: translate(-30px, 40px) rotate(80deg) scale(0.95);
+  }
+}
+
+/* Stiker emoji yang mengapung pelan. */
+.stiker {
+  position: absolute;
+  font-size: var(--ukuran, 2.2rem);
+  line-height: 1;
+  rotate: var(--putar, -8deg);
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.12));
+  animation: stiker-goyang var(--durasi, 6s) ease-in-out infinite;
+  animation-delay: var(--jeda, 0s);
+  user-select: none;
+}
+
+@keyframes stiker-goyang {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(8deg);
+  }
+}
+
+/* Garis lengkung dekoratif (SVG inline memakai currentColor). */
+.lengkung {
+  position: absolute;
+  color: var(--aksen-2);
+  opacity: 0.8;
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  --kecepatan: 28s;
+  display: flex;
+  overflow: hidden;
+  border-block: var(--garis);
+  background: var(--aksen-1);
+  color: var(--teks);
+  user-select: none;
+}
+
+.marquee__isi {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1.5rem;
+  justify-content: space-around;
+  min-width: 100%;
+  padding: 0.7rem 0.75rem;
+  font-family: var(--font-judul);
+  font-size: 1.25rem;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: marquee-jalan var(--kecepatan) linear infinite;
+}
+
+.marquee:hover .marquee__isi {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-jalan {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ---------- Muncul bertahap (reveal) ---------- */
+/* Hanya disembunyikan bila JS aktif (kelas .js dipasang skrip). Reveal memakai
+   properti translate/scale (bukan transform) agar tidak bentrok dengan tilt.
+   Setelah selesai, JS mencabut atribut data-reveal sehingga jeda stagger
+   tidak ikut memperlambat efek lain (mis. magnet). */
+.js [data-reveal] {
+  transition:
+    opacity 0.6s var(--halus),
+    translate 0.7s var(--pegas),
+    scale 0.7s var(--pegas);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.js [data-reveal]:not(.terlihat) {
+  opacity: 0;
+  translate: 0 28px;
+  scale: 0.97;
+}
+
+/* ---------- Efek tilt ---------- */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+
+[data-tilt].sedang-tilt {
+  transition: transform 0.08s linear;
+}
+
+/* ---------- Kursor kustom (desktop) ---------- */
+.kursor,
+.kursor-titik {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+
+.kursor {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 2.5px solid var(--teks);
+  background: color-mix(in srgb, var(--aksen-1) 35%, transparent);
+  transition:
+    opacity 0.2s,
+    width 0.25s var(--pegas),
+    height 0.25s var(--pegas),
+    margin 0.25s var(--pegas);
+}
+
+.kursor-titik {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--teks);
+}
+
+.kursor-aktif.kursor-tampil .kursor,
+.kursor-aktif.kursor-tampil .kursor-titik {
+  opacity: 1;
+}
+
+/* Kursor bawaan disembunyikan hanya saat kursor kustom aktif dan terlihat;
+   isian teks tetap memakai kursor teks agar mudah dipakai. */
+.kursor-aktif.kursor-tampil,
+.kursor-aktif.kursor-tampil a,
+.kursor-aktif.kursor-tampil button,
+.kursor-aktif.kursor-tampil label,
+.kursor-aktif.kursor-tampil summary {
+  cursor: none;
+}
+
+.kursor-aktif input,
+.kursor-aktif textarea {
+  cursor: text;
+}
+
+.kursor-aktif .kursor.di-atas-tautan {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  background: color-mix(in srgb, var(--aksen-2) 45%, transparent);
+}
+
+/* ---------- Konfeti ---------- */
+.kanvas-konfeti {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Kerangka memuat (skeleton) ---------- */
+.kerangka {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--aksen-3) 0%, var(--kartu) 50%, var(--aksen-3) 100%);
+  background-size: 200% 100%;
+  animation: kerangka-kilau 1.4s ease-in-out infinite;
+}
+
+@keyframes kerangka-kilau {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------- Jeda animasi (tombol di beranda; WCAG 2.2.2) ---------- */
+.gerak-jeda *,
+.gerak-jeda *::before,
+.gerak-jeda *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Gerak dikurangi ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .blob,
+  .stiker,
+  .marquee__isi,
+  .kerangka {
+    animation: none !important;
+  }
+
+  .js [data-reveal]:not(.terlihat) {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+
+  [data-tilt] {
+    transform: none;
+  }
+
+  [data-magnet] {
+    translate: none;
+  }
+
+  .kursor,
+  .kursor-titik {
+    display: none;
+  }
+}

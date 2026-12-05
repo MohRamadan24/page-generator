@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#fff7e6" />
+    <title>Memuat halaman… · Pembuat Halaman</title>
+    <meta name="description" content="Halaman link-in-bio yang dibuat pengguna dengan Pembuat Halaman." />
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400..700&display=swap"
+    />
+    <link rel="stylesheet" href="css/themes.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/page.css" />
+
+    <script src="config.js" defer></script>
+    <script type="module" src="js/page.js"></script>
+  </head>
+  <body data-tema="sunny">
+    <a class="lewati" href="#halaman">Lewati ke isi halaman</a>
+
+    <!-- Dekorasi latar (tidak dibaca pembaca layar) -->
+    <div class="latar" aria-hidden="true">
+      <div class="pola-titik"></div>
+      <div class="blob blob--1"></div>
+      <div class="blob blob--2"></div>
+      <div class="blob blob--3"></div>
+      <svg class="lengkung lengkung--1" width="220" height="120" viewBox="0 0 220 120" fill="none">
+        <path d="M5 100 C 50 10, 90 10, 110 60 S 170 110, 215 20" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <svg class="lengkung lengkung--2" width="180" height="100" viewBox="0 0 180 100" fill="none">
+        <path d="M5 50 Q 30 5, 55 50 T 105 50 T 155 50" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <span class="stiker stiker--1">✨</span>
+      <span class="stiker stiker--2">⭐</span>
+      <span class="stiker stiker--3">🌼</span>
+      <span class="stiker stiker--4">💖</span>
+      <span class="stiker stiker--5">🎈</span>
+    </div>
+
+    <div class="spanduk" role="note">
+      <span class="spanduk__teks"><span aria-hidden="true">🧁</span> Halaman ini dibuat pengguna.</span>
+      <a id="tautan-laporkan" class="spanduk__tautan" href="./" target="_blank" rel="noopener noreferrer">Laporkan<span class="sr-only"> halaman ini (membuka tab baru)</span></a>
+      <a class="spanduk__tautan" href="./">Beranda</a>
+    </div>
+
+    <main id="halaman" class="halaman" tabindex="-1" aria-busy="true">
+      <div class="kerangka-halaman" aria-hidden="true">
+        <div class="kerangka kerangka--avatar"></div>
+        <div class="kerangka kerangka--judul"></div>
+        <div class="kerangka kerangka--bio"></div>
+        <div class="kerangka kerangka--kartu"></div>
+        <div class="kerangka kerangka--kartu"></div>
+        <div class="kerangka kerangka--kartu"></div>
+      </div>
+      <p class="sr-only" role="status">Memuat halaman…</p>
+    </main>
+
+    <template id="tpl-galat">
+      <section class="galat" aria-labelledby="galat-judul">
+        <span class="galat__emoji" aria-hidden="true"></span>
+        <h1 id="galat-judul" class="galat__judul"></h1>
+        <p class="galat__teks"></p>
+        <div class="galat__aksi">
+          <a class="tombol" href="./" data-magnet>Ke beranda</a>
+          <a class="tombol tombol--putih" href="builder.html" data-magnet>Buat halaman</a>
+        </div>
+      </section>
+    </template>
+
+    <footer class="kaki">
+      <div class="kaki__cta">
+        <p class="kaki__teks">Mau halaman seperti ini?</p>
+        <a class="tombol tombol--2" href="builder.html" data-magnet>Buat punyamu <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="marquee kaki__marquee" aria-hidden="true">
+        <div class="marquee__isi">
+          <span>Pembuat Halaman</span><span>✦</span><span>Gratis</span><span>✦</span><span>Ceria</span><span>✦</span><span>Tanpa ribet</span><span>✦</span><span>Link-in-bio</span><span>✦</span>
+        </div>
+        <div class="marquee__isi">
+          <span>Pembuat Halaman</span><span>✦</span><span>Gratis</span><span>✦</span><span>Ceria</span><span>✦</span><span>Tanpa ribet</span><span>✦</span><span>Link-in-bio</span><span>✦</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

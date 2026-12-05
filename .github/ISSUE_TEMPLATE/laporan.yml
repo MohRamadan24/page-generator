@@ -1,0 +1,28 @@
+name: Laporkan halaman
+description: Laporkan halaman yang melanggar atau mengganggu
+title: "[Laporan] "
+body:
+  - type: input
+    id: id_halaman
+    attributes:
+      label: Nomor halaman
+      description: Angka setelah ?id= pada alamat halaman.
+      placeholder: "12"
+    validations:
+      required: true
+  - type: dropdown
+    id: alasan
+    attributes:
+      label: Alasan
+      options:
+        - Spam atau penipuan
+        - Konten tidak pantas
+        - Meniru orang lain
+        - Tautan berbahaya
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: keterangan
+    attributes:
+      label: Keterangan (opsional)
