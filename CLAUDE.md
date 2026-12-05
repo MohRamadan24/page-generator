@@ -7,7 +7,8 @@ Situs statis non-komersial tempat pengunjung membuat halaman link-in-bio berbasi
 - Halaman dibuat lewat **Issue dari template `halaman.yml`** → `tambah-halaman.yml` → `scripts/add_page.py` → commit → `deploy.yml` (dipanggil via `workflow_call`).
 - Data: **satu JSON per halaman** `site/data/<id>.json` + `site/data/index.json`. Bukan SQLite.
 - Alamat: `page.html?id=<angka>`. Pratinjau sosial lewat `p/<id>/` (dibuat saat deploy).
-- Gambar hanya URL `https://` eksternal. Tidak ada unggah, login sendiri, edit/hapus oleh pengguna, pembayaran, opsi B (data di URL) atau opsi C (Worker).
+- Gambar hanya URL `https://` eksternal. Tidak ada unggah, login sendiri, pembayaran, opsi B (data di URL) atau opsi C (Worker).
+- Edit/hapus (ditambahkan atas permintaan pemilik): Issue `[Edit]`/`[Hapus]` dengan izin dari `issue.user.login` == `pemilik` atau `author_association` OWNER/MEMBER/COLLABORATOR; pemilik repo juga bisa memakai workflow `hapus-halaman.yml` atau mengedit JSON langsung (deploy memvalidasi ulang di `_site/`).
 - `id`, `pemilik`, `dibuat` **selalu** diisi Actions, tidak pernah dari input pengguna.
 - Tema tak dikenal **ditolak** oleh validator.
 

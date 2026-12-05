@@ -22,6 +22,10 @@ const MAKS_URL_ISSUE = 7000;
 const REPO = window.CONFIG?.REPO ?? "";
 const REPO_VALID = /^[\w.-]+\/[\w.-]+$/.test(REPO);
 
+// Mode edit: builder.html?edit=<id> memuat halaman yang sudah ada.
+const mentahEdit = new URLSearchParams(location.search).get("edit");
+let idEdit = mentahEdit && /^\d{1,6}$/.test(mentahEdit) && Number(mentahEdit) > 0 ? Number(mentahEdit) : null;
+
 const INFO_TIPE = {
   teks: { nama: "Teks", emoji: "📝" },
   link: { nama: "Link", emoji: "🔗" },
@@ -100,6 +104,7 @@ function stateContoh() {
 
 let timerSimpan = 0;
 function simpanDraf() {
+  if (idEdit) return; // mode edit tidak menimpa draf halaman baru
   clearTimeout(timerSimpan);
   timerSimpan = setTimeout(() => {
     try {
@@ -243,11 +248,19 @@ export function periksa(d, s = state) {
   return galat;
 }
 
-/** Bangun URL Issue. Mengembalikan {lengkap, dasar, json}. */
-export function buatUrlIssue(d, repo = REPO) {
+/** Bangun URL Issue. Mengembalikan {lengkap, dasar, json}.
+ *  Bila idHalaman diberikan, memakai template edit.yml. */
+export function buatUrlIssue(d, repo = REPO, idHalaman = null) {
   const json = JSON.stringify(d);
-  const dasar = `https://github.com/${repo}/issues/new?template=halaman.yml&title=${encodeURIComponent(`[Halaman] ${d.judul}`)}`;
+  const dasar = idHalaman
+    ? `https://github.com/${repo}/issues/new?template=edit.yml&title=${encodeURIComponent(`[Edit] Halaman ${idHalaman}`)}&id_halaman=${idHalaman}`
+    : `https://github.com/${repo}/issues/new?template=halaman.yml&title=${encodeURIComponent(`[Halaman] ${d.judul}`)}`;
   return { lengkap: `${dasar}&data=${encodeURIComponent(json)}`, dasar, json };
+}
+
+/** URL Issue untuk menghapus halaman. */
+export function buatUrlHapus(idHalaman, repo = REPO) {
+  return `https://github.com/${repo}/issues/new?template=hapus.yml&title=${encodeURIComponent(`[Hapus] Halaman ${idHalaman}`)}&id_halaman=${idHalaman}`;
 }
 
 // ---------- DOM ----------
@@ -518,7 +531,7 @@ function kirim() {
     return;
   }
 
-  const { lengkap, dasar, json } = buatUrlIssue(d);
+  const { lengkap, dasar, json } = buatUrlIssue(d, REPO, idEdit);
   if (lengkap.length <= MAKS_URL_ISSUE) {
     // window.open harus dipanggil langsung di dalam aksi pengguna agar tidak diblokir.
     window.open(lengkap, "_blank", "noopener");
@@ -638,5 +651,48 @@ $("tombol-perbesar").addEventListener("click", (e) => {
 
 // ---------- Mulai ----------
 
-isiSemua(muatDraf() ?? stateAwal());
+/** Ubah data halaman dari server menjadi state editor. */
+function stateDariHalaman(d) {
+  const kartu = (Array.isArray(d.kartu) ? d.kartu : [])
+    .filter((k) => k && TIPE_KARTU.includes(k.tipe))
+    .slice(0, BATAS.kartuMaks)
+    .map((k) => kartuBaru(k.tipe, k));
+  return {
+    judul: typeof d.judul === "string" ? d.judul : "",
+    bio: typeof d.bio === "string" ? d.bio : "",
+    tema: TEMA.includes(d.tema) ? d.tema : "sunny",
+    kartu,
+  };
+}
+
+async function mulaiModeEdit() {
+  let d;
+  try {
+    const res = await fetch(`data/${idEdit}.json`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    d = await res.json();
+  } catch (err) {
+    console.warn("Gagal memuat halaman untuk diedit:", err);
+    const gagalId = idEdit;
+    idEdit = null;
+    isiSemua(muatDraf() ?? stateAwal());
+    tampilkanGalat([{ pesan: `Halaman ${gagalId} tidak ditemukan, jadi editor dibuka untuk halaman baru.`, target: "judul" }], false);
+    return;
+  }
+  document.body.classList.add("mode-edit");
+  document.title = `Edit halaman ${idEdit} · Pembuat Halaman`;
+  $("label-mode").textContent = `Edit halaman #${idEdit}`;
+  $("judul-mode").replaceChildren("Poles halamanmu ", el("span", { class: "sorot" }, "lagi"), " 🛠️");
+  $("sub-mode").textContent =
+    "Ubah isi lalu kirim perubahan lewat GitHub. Hanya pembuat halaman (akun GitHub yang sama) atau pengelola situs yang bisa menyimpan perubahan.";
+  $("teks-tombol-buat").textContent = "Kirim perubahan";
+  $("terbit-judul-teks").textContent = "Simpan perubahan";
+  $("tautan-lihat").href = `page.html?id=${idEdit}`;
+  if (REPO_VALID) $("tautan-hapus").href = buatUrlHapus(idEdit);
+  $("kotak-edit").hidden = false;
+  isiSemua(stateDariHalaman(d));
+}
+
+if (idEdit) mulaiModeEdit();
+else isiSemua(muatDraf() ?? stateAwal());
 pasangEfek(document);

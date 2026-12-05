@@ -471,6 +471,17 @@ button.profil__avatar:active {
   font-weight: 700;
 }
 
+.kaki__kelola {
+  color: var(--teks-lembut);
+  font-size: 0.9rem;
+}
+
+.kaki__kelola a {
+  color: var(--teks);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 .kaki__marquee {
   width: 110%;
   margin-left: -5%;

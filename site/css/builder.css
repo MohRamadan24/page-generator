@@ -659,3 +659,16 @@
     display: none;
   }
 }
+
+/* ---------- Mode edit ---------- */
+.kotak-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.mode-edit #tombol-contoh,
+.mode-edit #tombol-reset {
+  display: none;
+}

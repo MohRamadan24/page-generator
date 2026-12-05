@@ -1,0 +1,24 @@
+name: Edit halaman
+description: Ubah halaman milikmu (diproses otomatis)
+title: "[Edit] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Formulir ini biasanya diisi otomatis oleh **editor halaman** (tombol *Edit halaman ini*). Cukup tekan **Submit new issue**.
+        Hanya pembuat halaman (akun GitHub yang sama) atau pengelola repo yang bisa mengedit. Perubahan muncul 1 sampai 2 menit setelah dikirim.
+  - type: input
+    id: id_halaman
+    attributes:
+      label: Nomor halaman
+      description: Angka setelah ?id= pada alamat halaman.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+      description: JSON dari editor. Jangan diubah manual.
+      render: json
+    validations:
+      required: true

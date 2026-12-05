@@ -4,6 +4,7 @@ Situs non-komersial untuk membuat **halaman link-in-bio berbasis kartu** (teks, 
 
 - Halaman pengguna: `https://<domain>/page.html?id=<angka>`
 - Tautan berbagi (dengan pratinjau judul dan gambar di media sosial): `https://<domain>/p/<angka>/`
+- Edit halaman: `https://<domain>/builder.html?edit=<angka>`
 
 ## Daftar isi
 1. [Cara kerja](#cara-kerja)
@@ -11,12 +12,13 @@ Situs non-komersial untuk membuat **halaman link-in-bio berbasis kartu** (teks, 
 3. [Pemasangan dari nol](#pemasangan-dari-nol)
 4. [Menjalankan dan menguji secara lokal](#menjalankan-dan-menguji-secara-lokal)
 5. [Uji end to end setelah pemasangan](#uji-end-to-end-setelah-pemasangan)
-6. [Moderasi dan pemeliharaan](#moderasi-dan-pemeliharaan)
-7. [Format data dan batas](#format-data-dan-batas)
-8. [Keputusan kecil yang diambil](#keputusan-kecil-yang-diambil)
-9. [Keamanan: bagaimana injeksi lewat isi Issue dicegah](#keamanan-bagaimana-injeksi-lewat-isi-issue-dicegah)
-10. [Batasan yang diketahui](#batasan-yang-diketahui)
-11. [Pemecahan masalah](#pemecahan-masalah)
+6. [Edit dan hapus halaman](#edit-dan-hapus-halaman)
+7. [Moderasi dan pemeliharaan](#moderasi-dan-pemeliharaan)
+8. [Format data dan batas](#format-data-dan-batas)
+9. [Keputusan kecil yang diambil](#keputusan-kecil-yang-diambil)
+10. [Keamanan: bagaimana injeksi lewat isi Issue dicegah](#keamanan-bagaimana-injeksi-lewat-isi-issue-dicegah)
+11. [Batasan yang diketahui](#batasan-yang-diketahui)
+12. [Pemecahan masalah](#pemecahan-masalah)
 
 ## Cara kerja
 ```
@@ -26,12 +28,13 @@ builder.html (editor + pratinjau langsung, memakai render.js yang sama dengan pa
 github.com/<REPO>/issues/new?template=halaman.yml&title=[Halaman] …&data=<JSON>
    │  pengguna masuk GitHub lalu "Submit new issue"
    ▼
-Actions: tambah-halaman.yml (issues.opened, judul berawalan "[Halaman]")
+Actions: tambah-halaman.yml (issues.opened, judul berawalan "[Halaman]", "[Edit]", atau "[Hapus]")
    │  scripts/add_page.py: parse, validasi, bersihkan, batas, tulis site/data/<id>.json + index.json
    │  commit + push ke main, bot membalas dan menutup Issue
    │  memanggil deploy.yml lewat workflow_call
    ▼
-deploy.yml: make_social_pages.py membuat site/p/<id>/, lalu site/ di-deploy ke Pages
+deploy.yml: salin site/ ke _site/, validasi ulang data + susun index.json,
+            make_social_pages.py membuat _site/p/<id>/, lalu _site/ di-deploy ke Pages
    ▼
 page.html?id=<id> memuat data/<id>.json dan merender kartu
 ```
@@ -43,8 +46,8 @@ config/blocklist.json            login GitHub yang diblokir
 scripts/add_page.py              validator + penulis data (satu-satunya yang menulis site/data/)
 scripts/make_social_pages.py     membuat site/p/<id>/index.html saat deploy (tidak di-commit)
 tests/                           pytest untuk kedua skrip
-.github/ISSUE_TEMPLATE/          halaman.yml (Halaman baru), laporan.yml, config.yml
-.github/workflows/               tambah-halaman.yml, deploy.yml
+.github/ISSUE_TEMPLATE/          halaman.yml, edit.yml, hapus.yml, laporan.yml, config.yml
+.github/workflows/               tambah-halaman.yml, hapus-halaman.yml (pemilik repo), deploy.yml
 site/                            satu-satunya folder yang dipublikasikan
   index.html                     beranda + galeri
   builder.html                   editor
@@ -75,6 +78,16 @@ Langkah-langkah ini dikerjakan pemilik di GitHub dan Cloudflare; tidak bisa diot
 > Workflow mendeklarasikan izinnya sendiri (`contents: write`, `issues: write`, `pages: write`, `id-token: write`), jadi pengaturan "Workflow permissions" bawaan boleh tetap *read-only*. Bila organisasi membatasi izin GITHUB_TOKEN, izinkan izin tulis di Settings > Actions > General.
 
 ### 3. Domain sendiri lewat Cloudflare
+**Memakai subdomain** (mis. `halaman.domain.com`, cara yang disarankan):
+1. Cloudflare > DNS > Add record: **CNAME**, Name `halaman`, Target `<pemilik>.github.io` (tanpa nama repo), Proxy status **DNS only**.
+2. Repo ini > Settings > Pages > Custom domain: `halaman.domain.com`. Tunggu sertifikat terbit, lalu centang **Enforce HTTPS**.
+3. Variabel `SITE_URL` = `https://halaman.domain.com`.
+
+Beberapa subdomain boleh sama-sama mengarah (CNAME) ke `<pemilik>.github.io`, mis. `porto.domain.com` untuk repo portofolio dan `halaman.domain.com` untuk repo ini. GitHub memilih repo berdasarkan Custom domain di Settings > Pages tiap repo. Satu subdomain hanya bisa dipakai satu repo. Situs ini memakai jalur relatif, jadi berjalan baik di root subdomain maupun di `<pemilik>.github.io/<repo>/`.
+
+Dengan **DNS only**, sertifikat HTTPS dari GitHub terbit dan diperpanjang tanpa hambatan, dan pengaturan Cloudflare di bawah (SSL, Rocket Loader, cache) tidak berlaku karena lalu lintas tidak lewat Cloudflare. Bila ingin **Proxied**, aktifkan setelah sertifikat terbit lalu ikuti langkah 4 sampai 6 di bawah.
+
+**Memakai domain utama (apex)** seperti `domain.com`:
 1. Settings > Pages > **Custom domain**: isi domain (mis. `domain-saya.com`), lalu Save. Berkas `CNAME` di repo **diabaikan** pada mode GitHub Actions, jadi domain hanya diatur di sini.
 2. Disarankan: verifikasi domain di Settings akun/organisasi > Pages > *Verified domains* untuk mencegah pengambilalihan domain.
 3. Di Cloudflare > DNS:
@@ -129,17 +142,33 @@ Kerjakan setelah langkah pemasangan selesai:
 3. Bot membalas di Issue dengan alamat halaman dan menutup Issue; ada commit "Tambah halaman N" di `main`.
 4. Setelah 1 sampai 2 menit, `page.html?id=N` dan `p/N/` terbuka, dan halaman muncul di galeri beranda.
 5. Ulangi dengan data tidak valid: buat Issue dari template "Halaman baru" lalu tempel `{"judul": "", "kartu": []}` di kolom Data. Bot harus membalas "Gagal: …", menutup Issue, dan **tidak** ada commit.
-6. Buat Issue biasa dengan judul tanpa `[Halaman]` (mis. dari template Laporan): workflow dilewati dan Issue tidak diubah.
+6. Buat Issue biasa dengan judul tanpa `[Halaman]`/`[Edit]`/`[Hapus]` (mis. dari template Laporan): workflow dilewati dan Issue tidak diubah.
+7. Buka `page.html?id=N` > **Edit**, ubah judul, **Kirim perubahan**, lalu kirim Issue. Halaman berubah setelah 1 sampai 2 menit.
+8. Dari akun GitHub lain (bukan pembuat dan bukan kolaborator), kirim Issue `[Edit]` untuk halaman yang sama. Bot harus menolak.
+9. Tab Actions > **Hapus halaman** > Run workflow dengan nomor halaman uji. Halaman hilang dari situs dan galeri.
+
+## Edit dan hapus halaman
+| Siapa | Edit | Hapus |
+|---|---|---|
+| **Pembuat halaman** (akun GitHub yang membuatnya) | Tautan **Edit** di kaki halaman, atau `builder.html?edit=<id>`, lalu **Kirim perubahan**. Ini membuka Issue `[Edit]` yang terisi otomatis. | Tautan **Hapus** di kaki halaman (atau di editor), lalu kirim Issue `[Hapus]`. |
+| **Pemilik/pengelola repo** (OWNER, MEMBER, COLLABORATOR) | Sama seperti di atas, untuk halaman siapa pun; **atau** edit `site/data/<id>.json` langsung di github.com (ikon pensil > Commit). | Tab **Actions** > **Hapus halaman** > Run workflow > isi nomor; **atau** Issue `[Hapus]`; **atau** hapus berkasnya di github.com. |
+
+Cara kerjanya:
+- Bot memeriksa izin dari data GitHub, bukan dari isi Issue: login pembuat Issue harus sama dengan `pemilik` halaman (tidak peka huruf besar/kecil), atau `author_association` Issue adalah `OWNER`, `MEMBER`, atau `COLLABORATOR`. Selain itu ditolak dengan "Hanya pembuat halaman atau pengelola repo …".
+- Edit mempertahankan `id`, `pemilik`, dan `dibuat`, lalu menambah `diubah`. Isi baru divalidasi dengan aturan yang sama seperti halaman baru. Edit tidak terkena kuota 10 halaman.
+- Workflow **Hapus halaman** hanya bisa dijalankan orang dengan akses tulis ke repo.
+- Setiap deploy menyalin `site/` ke `_site/`, memvalidasi ulang semua berkas data, dan menyusun ulang `index.json`. Kalau pemilik salah ketik saat mengedit JSON manual, berkas itu **dilewati** (muncul sebagai peringatan di log Actions) dan situs tetap terbit. Perbaiki berkasnya, maka halaman muncul lagi pada deploy berikutnya.
+- Akun yang diblokir tidak bisa mengedit atau menghapus lewat Issue, walau pembuat halaman.
+- Repo ini publik, jadi isi lama halaman yang diedit atau dihapus tetap tercatat di riwayat git.
 
 ## Moderasi dan pemeliharaan
 - **Moderasi otomatis.** Semua aturan di `scripts/add_page.py`: batas panjang, hanya `https`, maksimal 10 halaman per akun, 5000 halaman total, akun GitHub minimal berumur 7 hari, akun bot ditolak.
 - **Memblokir akun.** Tambahkan login ke `config/blocklist.json` (tidak peka huruf besar/kecil), mis. `["spammer1", "spammer2"]`, lalu commit.
 - **Laporan.** Tautan "Laporkan" di tiap halaman membuka template `laporan.yml` dengan nomor halaman terisi. Laporan tidak diproses otomatis.
-- **Menghapus halaman.** Hapus `site/data/<id>.json`, susun ulang indeks, lalu commit dan push (push ke `main` memicu deploy):
+- **Menghapus atau mengedit halaman** dijelaskan di [Edit dan hapus halaman](#edit-dan-hapus-halaman). `index.json` di situs selalu disusun ulang saat deploy. Untuk merapikan berkas `index.json` di repo setelah menghapus manual (opsional):
   ```bash
   python3 scripts/add_page.py --bangun-ulang-indeks
   ```
-  Indeks juga tersusun ulang otomatis saat halaman berikutnya dibuat. Halaman `p/<id>/` ikut hilang pada deploy berikutnya. Data tetap ada di riwayat git (repo publik).
 
 ## Format data dan batas
 `site/data/<id>.json`:
@@ -160,7 +189,7 @@ Kerjakan setelah langkah pemasangan selesai:
   "dibuat": "2026-12-05T08:00:00Z"
 }
 ```
-`id`, `pemilik` (= login pembuat Issue), dan `dibuat` selalu diisi Actions. `site/data/index.json` berisi `[{id, judul, tema, dibuat}]` urut menaik.
+`id`, `pemilik` (= login pembuat Issue), `dibuat`, dan `diubah` (hanya setelah diedit) selalu diisi Actions. `site/data/index.json` berisi `[{id, judul, tema, dibuat}]` urut menaik.
 
 | Field | Aturan |
 |---|---|
@@ -193,6 +222,7 @@ Kerjakan setelah langkah pemasangan selesai:
 | Pratinjau editor | Hanya tampilan (`inert`): tautan di dalamnya tidak bisa diklik agar pengguna tidak tak sengaja meninggalkan editor. |
 | Mode geser kartu | Tidak dibuat; transisi pegas dipakai saat kartu muncul dan saat diurutkan di editor. |
 | Laporan | Template Issue `laporan.yml`; diabaikan workflow karena judulnya `[Laporan]`. |
+| Edit/hapus | Ditambahkan atas permintaan pemilik (semula di luar cakupan). Izin dicek dari `issue.user.login` dan `author_association`, keduanya dari GitHub. Mode edit di editor tidak menyimpan draf, supaya draf halaman baru tidak tertimpa. |
 | Indeks mesin pencari | `page.html` dan `p/<id>/` memakai `noindex`; beranda dan editor boleh diindeks. |
 | CSP | Semua halaman memakai Content-Security-Policy ketat (skrip hanya dari situs sendiri, iframe hanya `youtube-nocookie.com`, tanpa gaya inline di HTML). |
 | Animasi | Bisa dijeda dari tombol di kaki beranda; mati otomatis bila `prefers-reduced-motion`. Kursor kustom hanya untuk mouse di desktop. |
@@ -205,7 +235,8 @@ Isi Issue (judul dan body) ditulis siapa saja yang punya akun GitHub, jadi selur
 3. **Output antar langkah hanya buatan skrip.** Ke `GITHUB_OUTPUT` hanya ditulis `status` (`ok`/`gagal`/`skip`), `id` (angka yang dihitung skrip), dan `pesan` dari kamus `PESAN` yang tetap (paling banyak ditambah nomor kartu berupa angka). Tidak ada potongan input pengguna, sehingga baris output tidak bisa disisipi (mis. `\nstatus=ok`).
 4. **Nilai antar langkah lewat `env:`.** Langkah commit dan balasan membaca `ID_HALAMAN`, `STATUS`, `PESAN` dari variabel lingkungan yang dikutip (`"$PESAN"`), bukan dari `${{ }}` di dalam skrip. Login GitHub untuk cek umur akun juga lewat `env:`, dan karakternya memang dibatasi GitHub.
 5. **Data disimpan sebagai data.** Field asing dibuang, `id`/`pemilik`/`dibuat` selalu dibuat skrip, dan semua batas ditegakkan sebelum berkas ditulis.
-6. **Render aman.** `render.js` hanya memakai `textContent`/`createElement`/`setAttribute`, memvalidasi ulang URL `https`, dan halaman dilindungi CSP. Payload seperti `<script>` atau `"><img onerror>` tampil sebagai teks biasa. `make_social_pages.py` meng-escape semua nilai dengan `html.escape(quote=True)` dan halaman `p/<id>/` memakai CSP `default-src 'none'`.
+6. **Izin edit/hapus dari GitHub, bukan dari isi Issue.** Nomor halaman di Issue boleh diisi apa saja, tetapi perubahan hanya diterima bila `issue.user.login` (diisi GitHub) sama dengan `pemilik` di berkas, atau `author_association` adalah OWNER/MEMBER/COLLABORATOR. Nomor halaman divalidasi `^[1-9][0-9]{0,5}$` sebelum dipakai sebagai nama berkas, jadi tidak bisa menunjuk berkas lain. Input workflow **Hapus halaman** juga lewat `env:` dan divalidasi dengan pola yang sama.
+7. **Render aman.** `render.js` hanya memakai `textContent`/`createElement`/`setAttribute`, memvalidasi ulang URL `https`, dan halaman dilindungi CSP. Payload seperti `<script>` atau `"><img onerror>` tampil sebagai teks biasa. `make_social_pages.py` meng-escape semua nilai dengan `html.escape(quote=True)` dan halaman `p/<id>/` memakai CSP `default-src 'none'`.
 
 Tes di `tests/` mencakup payload berbahaya (URL `javascript:`/`data:`, karakter kontrol, bidi, `user@host`, JSON sangat besar atau sangat dalam, kunci ganda, NaN, HTML di semua field) dan memastikan pesan galat tidak pernah memuat input pengguna.
 
@@ -215,12 +246,14 @@ Tes di `tests/` mencakup payload berbahaya (URL `javascript:`/`data:`, karakter 
 - **Semua data publik** (repo, Issue, dan riwayat git), dan pemilik halaman tercatat sebagai login GitHub.
 - Gambar hanya URL eksternal; bisa rusak bila sumbernya menghapus atau memblokir hotlink (halaman menampilkan placeholder).
 - Pratinjau sosial hanya lewat `p/<id>/`; `page.html` dirender JavaScript.
-- Tidak ada edit/hapus oleh pengguna.
+- Edit dan hapus lewat Issue juga butuh akun GitHub dan jeda 1 sampai 2 menit. Isi lama tetap ada di riwayat git.
 - Batas repo Pages sekitar 1 GB, dan kuota build/trafik Pages berlaku (cukup untuk ribuan halaman teks).
 
 ## Pemecahan masalah
 | Gejala | Penyebab umum |
 |---|---|
+| Halaman yang diedit manual hilang dari situs | Berkas JSON tidak valid; lihat peringatan "Berkas data tidak valid" di log job deploy. |
+| Edit ditolak "Hanya pembuat halaman…" | Issue dikirim dari akun GitHub yang berbeda dengan pembuat halaman. |
 | Formulir Issue kosong / template tidak muncul | Template harus ada di branch bawaan (`main`); periksa `site/config.js` (`REPO`). |
 | Workflow tidak berjalan | Judul Issue harus berawalan `[Halaman]`; Actions harus aktif di repo. |
 | Bot gagal commit ("gangguan sementara") | Branch `main` dilindungi aturan yang melarang push oleh `github-actions[bot]`; izinkan atau buat pengecualian. |

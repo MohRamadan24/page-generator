@@ -38,6 +38,10 @@ DATA_BAWAAN = AKAR / "site" / "data"
 BLOCKLIST_BAWAAN = AKAR / "config" / "blocklist.json"
 
 AWALAN_JUDUL = "[Halaman]"
+AWALAN_EDIT = "[Edit]"
+AWALAN_HAPUS = "[Hapus]"
+# Peran di repo yang boleh mengubah/menghapus halaman milik siapa pun.
+ASOSIASI_PENGELOLA = {"OWNER", "MEMBER", "COLLABORATOR"}
 TEMA = ("sunny", "bubblegum", "mint", "sky")
 TEMA_BAWAAN = "sunny"
 TIPE_KARTU = ("teks", "link", "gambar", "youtube", "kontak")
@@ -72,6 +76,8 @@ RE_NAMA_DATA = re.compile(r"^([1-9][0-9]{0,5})\.json$")
 RE_PAGAR = re.compile(r"^\s*(`{3,}|~{3,})[^\n]*\n(.*?)\n?\s*\1\s*$", re.DOTALL)
 RE_BAGIAN_DATA = re.compile(r"^###\s+Data\s*$", re.MULTILINE)
 RE_JUDUL_BAGIAN = re.compile(r"^###\s+", re.MULTILINE)
+RE_BAGIAN_ID = re.compile(r"^###\s+Nomor halaman\s*$", re.MULTILINE)
+RE_ID = re.compile(r"^[1-9][0-9]{0,5}$")
 
 # Karakter tak terlihat yang bisa menipu tampilan: tanda arah (bidi),
 # zero-width space, word joiner, BOM. ZWJ/ZWNJ (U+200C/D) dipertahankan
@@ -87,6 +93,11 @@ TAK_TERLIHAT = {
 # Pesan tetap. Hanya nilai-nilai ini (plus nomor kartu) yang keluar ke Issue.
 PESAN = {
     "ok": "Halaman dibuat.",
+    "ok_edit": "Halaman diperbarui.",
+    "ok_hapus": "Halaman dihapus.",
+    "id_tidak_valid": "Nomor halaman tidak valid.",
+    "halaman_tidak_ada": "Halaman dengan nomor itu tidak ditemukan.",
+    "bukan_pemilik": "Hanya pembuat halaman atau pengelola repo yang boleh mengubah atau menghapus halaman ini.",
     "data_tidak_ditemukan": "Kolom Data kosong atau tidak ditemukan. Gunakan tombol Buat halaman di editor.",
     "terlalu_besar": "Data terlalu besar (maksimal 20 KB).",
     "json_rusak": "Data bukan JSON yang valid. Jangan ubah isi kolom Data secara manual.",
@@ -318,6 +329,24 @@ def ekstrak_json(body: str) -> str:
     return teks
 
 
+def ekstrak_id(body) -> int:
+    """Ambil nomor halaman dari bagian '### Nomor halaman' Issue Form."""
+    if not isinstance(body, str):
+        raise Tolak("id_tidak_valid")
+    teks = body.replace("\r\n", "\n").replace("\r", "\n")
+    cocok = RE_BAGIAN_ID.search(teks)
+    if not cocok:
+        raise Tolak("id_tidak_valid")
+    teks = teks[cocok.end():]
+    berikut = RE_JUDUL_BAGIAN.search(teks)
+    if berikut:
+        teks = teks[: berikut.start()]
+    teks = teks.strip().lstrip("#").strip()
+    if not RE_ID.fullmatch(teks):
+        raise Tolak("id_tidak_valid")
+    return int(teks)
+
+
 def _tolak_konstanta(_nama):
     raise ValueError("NaN/Infinity tidak diizinkan")
 
@@ -423,6 +452,42 @@ def akun_terlalu_baru(akun_dibuat: str | None, sekarang: datetime) -> bool:
 # Proses utama
 # ---------------------------------------------------------------------------
 
+def jenis_issue(judul) -> str | None:
+    """'buat', 'edit', 'hapus', atau None (bukan Issue untuk bot)."""
+    if not isinstance(judul, str):
+        return None
+    if judul.startswith(AWALAN_JUDUL):
+        return "buat"
+    if judul.startswith(AWALAN_EDIT):
+        return "edit"
+    if judul.startswith(AWALAN_HAPUS):
+        return "hapus"
+    return None
+
+
+def cap_waktu(t: datetime) -> str:
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def muat_halaman(data_dir: Path, id_halaman: int) -> dict:
+    d = baca_json(data_dir / f"{id_halaman}.json")
+    if not isinstance(d, dict):
+        raise Tolak("halaman_tidak_ada")
+    return d
+
+
+def boleh_mengelola(halaman: dict, login: str, asosiasi) -> bool:
+    """Pembuat halaman, atau pengelola repo (OWNER/MEMBER/COLLABORATOR)."""
+    if isinstance(asosiasi, str) and asosiasi.upper() in ASOSIASI_PENGELOLA:
+        return True
+    return str(halaman.get("pemilik", "")).lower() == login.lower()
+
+
+def hapus_halaman(data_dir: Path, id_halaman: int) -> None:
+    (data_dir / f"{id_halaman}.json").unlink()
+    tulis_atomik(data_dir / "index.json", bangun_indeks(halaman_ada(data_dir)))
+
+
 def proses(
     event: dict,
     data_dir: Path = DATA_BAWAAN,
@@ -430,15 +495,14 @@ def proses(
     sekarang: datetime | None = None,
     akun_dibuat: str | None = None,
 ) -> dict:
-    """Proses satu event Issue. Mengembalikan dict {status, id, pesan}:
-    status 'skip' (bukan Issue halaman), 'gagal', atau 'ok'."""
+    """Proses satu event Issue. Mengembalikan dict {status, id, pesan, aksi}:
+    status 'skip' (bukan Issue untuk bot), 'gagal', atau 'ok';
+    aksi 'buat', 'edit', atau 'hapus'."""
     sekarang = sekarang or datetime.now(timezone.utc)
     issue = event.get("issue") if isinstance(event, dict) else None
-    if not isinstance(issue, dict):
-        return {"status": "skip", "id": "", "pesan": ""}
-    judul_issue = issue.get("title")
-    if not isinstance(judul_issue, str) or not judul_issue.startswith(AWALAN_JUDUL):
-        return {"status": "skip", "id": "", "pesan": ""}
+    aksi = jenis_issue(issue.get("title")) if isinstance(issue, dict) else None
+    if aksi is None:
+        return {"status": "skip", "id": "", "pesan": "", "aksi": ""}
 
     try:
         user = issue.get("user") or {}
@@ -447,42 +511,106 @@ def proses(
             raise Tolak("akun_tidak_valid")
         if login.lower() in muat_blocklist(blocklist_path):
             raise Tolak("akun_diblokir")
-        if akun_terlalu_baru(akun_dibuat, sekarang):
-            raise Tolak("akun_baru")
+        asosiasi = issue.get("author_association")
 
+        if aksi == "buat":
+            return _buat(issue, login, data_dir, sekarang, akun_dibuat)
+
+        id_halaman = ekstrak_id(issue.get("body"))
+        lama = muat_halaman(data_dir, id_halaman)
+        if not boleh_mengelola(lama, login, asosiasi):
+            raise Tolak("bukan_pemilik")
+
+        if aksi == "hapus":
+            hapus_halaman(data_dir, id_halaman)
+            return {"status": "ok", "id": str(id_halaman), "pesan": PESAN["ok_hapus"], "aksi": "hapus"}
+
+        # aksi == "edit": isi diganti, identitas dan tanggal dibuat dipertahankan.
         data = parse_data(issue.get("body"))
-
-        semua = halaman_ada(data_dir)
-        if len(semua) >= MAKS_TOTAL:
-            raise Tolak("kuota_total")
-        milik = sum(1 for d in semua if str(d.get("pemilik", "")).lower() == login.lower())
-        if milik >= MAKS_PER_PEMILIK:
-            raise Tolak("kuota_pemilik")
-
-        indeks_lama = baca_json(data_dir / "index.json", [])
-        id_indeks = [x.get("id") for x in indeks_lama if isinstance(x, dict) and isinstance(x.get("id"), int)] if isinstance(indeks_lama, list) else []
-        id_baru = max([d["id"] for d in semua] + id_indeks + [0]) + 1
-
         halaman = {
-            "id": id_baru,
-            "pemilik": login,
+            "id": id_halaman,
+            "pemilik": lama.get("pemilik", login),
             **data,
-            "dibuat": sekarang.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "dibuat": lama.get("dibuat", cap_waktu(sekarang)),
+            "diubah": cap_waktu(sekarang),
         }
         if len(json.dumps(halaman, ensure_ascii=False).encode("utf-8")) > MAKS_BYTE_JSON:
             raise Tolak("terlalu_besar")
     except Tolak as t:
-        return {"status": "gagal", "id": "", "pesan": t.pesan}
+        return {"status": "gagal", "id": "", "pesan": t.pesan, "aksi": aksi}
+
+    tulis_atomik(data_dir / f"{id_halaman}.json", halaman)
+    tulis_atomik(data_dir / "index.json", bangun_indeks(halaman_ada(data_dir)))
+    return {"status": "ok", "id": str(id_halaman), "pesan": PESAN["ok_edit"], "aksi": "edit"}
+
+
+def _buat(issue: dict, login: str, data_dir: Path, sekarang: datetime, akun_dibuat: str | None) -> dict:
+    """Buat halaman baru (melempar Tolak bila ditolak)."""
+    if akun_terlalu_baru(akun_dibuat, sekarang):
+        raise Tolak("akun_baru")
+
+    data = parse_data(issue.get("body"))
+
+    semua = halaman_ada(data_dir)
+    if len(semua) >= MAKS_TOTAL:
+        raise Tolak("kuota_total")
+    milik = sum(1 for d in semua if str(d.get("pemilik", "")).lower() == login.lower())
+    if milik >= MAKS_PER_PEMILIK:
+        raise Tolak("kuota_pemilik")
+
+    indeks_lama = baca_json(data_dir / "index.json", [])
+    id_indeks = [x.get("id") for x in indeks_lama if isinstance(x, dict) and isinstance(x.get("id"), int)] if isinstance(indeks_lama, list) else []
+    id_baru = max([d["id"] for d in semua] + id_indeks + [0]) + 1
+
+    halaman = {"id": id_baru, "pemilik": login, **data, "dibuat": cap_waktu(sekarang)}
+    if len(json.dumps(halaman, ensure_ascii=False).encode("utf-8")) > MAKS_BYTE_JSON:
+        raise Tolak("terlalu_besar")
 
     tulis_atomik(data_dir / f"{id_baru}.json", halaman)
     tulis_atomik(data_dir / "index.json", bangun_indeks(semua + [halaman]))
-    return {"status": "ok", "id": str(id_baru), "pesan": PESAN["ok"]}
+    return {"status": "ok", "id": str(id_baru), "pesan": PESAN["ok"], "aksi": "buat"}
+
+
+def siapkan_deploy(data_dir: Path) -> tuple[int, list[str]]:
+    """Validasi ulang semua berkas data di SALINAN situs untuk deploy.
+    Berkas yang tidak valid (mis. salah ketik saat diedit manual) dibuang
+    dari salinan; sisanya ditulis ulang dalam bentuk bersih, lalu index.json
+    disusun ulang. Jangan jalankan pada site/ asli."""
+    dibuang = []
+    sah = []
+    for p in sorted(data_dir.iterdir()):
+        m = RE_NAMA_DATA.match(p.name)
+        if not m:
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(d, dict):
+                raise Tolak("format_salah")
+            bersih = validasi({k: d[k] for k in ("judul", "bio", "tema", "kartu") if k in d})
+            pemilik = d.get("pemilik")
+            if not isinstance(pemilik, str) or not RE_LOGIN.fullmatch(pemilik):
+                raise Tolak("akun_tidak_valid")
+            halaman = {"id": int(m.group(1)), "pemilik": pemilik, **bersih, "dibuat": str(d.get("dibuat", ""))}
+            if isinstance(d.get("diubah"), str):
+                halaman["diubah"] = d["diubah"]
+        except Tolak as t:
+            dibuang.append(f"{p.name}: {t.pesan}")
+            p.unlink()
+            continue
+        except (OSError, ValueError):
+            dibuang.append(f"{p.name}: {PESAN['json_rusak']}")
+            p.unlink()
+            continue
+        tulis_atomik(p, halaman)
+        sah.append(halaman)
+    tulis_atomik(data_dir / "index.json", bangun_indeks(sah))
+    return len(sah), dibuang
 
 
 def tulis_output(hasil: dict) -> None:
     """Tulis hasil ke GITHUB_OUTPUT (satu baris per nilai)."""
     baris = []
-    for kunci in ("status", "id", "pesan"):
+    for kunci in ("status", "id", "pesan", "aksi"):
         nilai = str(hasil.get(kunci, "")).replace("\r", " ").replace("\n", " ")
         baris.append(f"{kunci}={nilai}")
     jalur = os.environ.get("GITHUB_OUTPUT")
@@ -497,7 +625,30 @@ def main(argv=None) -> int:
     ap.add_argument("--data-dir", type=Path, default=DATA_BAWAAN)
     ap.add_argument("--blocklist", type=Path, default=BLOCKLIST_BAWAAN)
     ap.add_argument("--bangun-ulang-indeks", action="store_true", help="tulis ulang index.json dari berkas data yang ada")
+    ap.add_argument("--hapus", metavar="ID", help="hapus satu halaman (dipakai workflow Hapus halaman milik pemilik repo)")
+    ap.add_argument("--siapkan-deploy", action="store_true", help="validasi dan rapikan data di SALINAN situs sebelum deploy")
     args = ap.parse_args(argv)
+
+    if args.siapkan_deploy:
+        jumlah, dibuang = siapkan_deploy(args.data_dir)
+        for baris in dibuang:
+            print(f"::warning::Berkas data tidak valid dan tidak diterbitkan: {baris}")
+        print(f"{jumlah} halaman valid siap di-deploy.")
+        return 0
+
+    if args.hapus is not None:
+        mentah = args.hapus.strip().lstrip("#").strip()
+        try:
+            if not RE_ID.fullmatch(mentah):
+                raise Tolak("id_tidak_valid")
+            id_halaman = int(mentah)
+            muat_halaman(args.data_dir, id_halaman)
+            hapus_halaman(args.data_dir, id_halaman)
+            hasil = {"status": "ok", "id": str(id_halaman), "pesan": PESAN["ok_hapus"], "aksi": "hapus"}
+        except Tolak as t:
+            hasil = {"status": "gagal", "id": "", "pesan": t.pesan, "aksi": "hapus"}
+        tulis_output(hasil)
+        return 0 if hasil["status"] == "ok" else 1
 
     if args.bangun_ulang_indeks:
         semua = halaman_ada(args.data_dir)
@@ -519,7 +670,7 @@ def main(argv=None) -> int:
         )
     except Exception:  # noqa: BLE001 - galat tak terduga tetap dibalas dengan pesan tetap
         traceback.print_exc()
-        hasil = {"status": "gagal", "id": "", "pesan": PESAN["internal"]}
+        hasil = {"status": "gagal", "id": "", "pesan": PESAN["internal"], "aksi": ""}
     tulis_output(hasil)
     return 0
 

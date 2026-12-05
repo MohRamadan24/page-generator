@@ -45,9 +45,14 @@
 
     <main id="editor" class="builder" tabindex="-1">
       <div class="builder__kepala">
-        <p class="label-kecil">Editor halaman</p>
-        <h1 class="builder__judul">Racik halamanmu <span class="sorot">sendiri</span> ✨</h1>
-        <p class="builder__sub">Isi profil, pilih tema, susun kartu. Pratinjau langsung berubah saat kamu mengetik. Drafmu tersimpan otomatis di peramban ini.</p>
+        <p class="label-kecil" id="label-mode">Editor halaman</p>
+        <h1 class="builder__judul" id="judul-mode">Racik halamanmu <span class="sorot">sendiri</span> ✨</h1>
+        <p class="builder__sub" id="sub-mode">Isi profil, pilih tema, susun kartu. Pratinjau langsung berubah saat kamu mengetik. Drafmu tersimpan otomatis di peramban ini.</p>
+        <div class="kotak-edit" id="kotak-edit" hidden>
+          <a class="tombol tombol--putih tombol--kecil" id="tautan-lihat" href="./">Lihat halaman</a>
+          <a class="tombol tombol--putih tombol--kecil" id="tautan-hapus" href="./" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🗑️</span> Hapus halaman ini<span class="sr-only"> (membuka formulir GitHub di tab baru)</span></a>
+          <a class="tombol tombol--putih tombol--kecil" href="builder.html">Buat halaman baru</a>
+        </div>
       </div>
 
       <div class="builder__tata">
@@ -128,7 +133,7 @@
 
           <!-- 4. Terbitkan -->
           <section class="panel panel--terbit" aria-labelledby="terbit-judul">
-            <h2 id="terbit-judul" class="panel__judul"><span class="panel__nomor" aria-hidden="true">4</span> Terbitkan</h2>
+            <h2 id="terbit-judul" class="panel__judul"><span class="panel__nomor" aria-hidden="true">4</span> <span id="terbit-judul-teks">Terbitkan</span></h2>
             <ul class="catatan">
               <li><span aria-hidden="true">🐙</span> <span>Kamu perlu <strong>akun GitHub</strong>. Halaman dikirim sebagai Issue di repositori proyek.</span></li>
               <li><span aria-hidden="true">⏱️</span> <span>Halaman muncul sekitar <strong>1 sampai 2 menit</strong> setelah Issue dikirim. Bot akan membalas dengan alamatnya.</span></li>
@@ -139,7 +144,7 @@
             <div id="daftar-galat" class="galat-form" role="alert" hidden></div>
 
             <div class="terbit__aksi">
-              <button type="submit" class="tombol tombol--besar" id="tombol-buat" data-magnet>Buat halaman <span aria-hidden="true">🚀</span></button>
+              <button type="submit" class="tombol tombol--besar" id="tombol-buat" data-magnet><span id="teks-tombol-buat">Buat halaman</span> <span aria-hidden="true">🚀</span></button>
               <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-contoh">Isi contoh</button>
               <button type="button" class="tombol tombol--putih tombol--kecil" id="tombol-reset">Mulai dari awal</button>
             </div>

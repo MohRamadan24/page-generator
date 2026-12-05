@@ -1,0 +1,63 @@
+# Hapus halaman oleh pemilik repo: tab Actions > "Hapus halaman" > Run workflow.
+# Hanya orang dengan akses tulis ke repo yang bisa menjalankan workflow_dispatch.
+# Nomor halaman diteruskan lewat env dan divalidasi add_page.py (^[1-9][0-9]{0,5}$).
+name: Hapus halaman
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Nomor halaman yang dihapus (angka setelah ?id=)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tambah-halaman
+  cancel-in-progress: false
+
+jobs:
+  hapus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      status: ${{ steps.hapus.outputs.status }}
+    steps:
+      - name: Checkout branch utama
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Hapus berkas data
+        id: hapus
+        env:
+          ID_HALAMAN: ${{ inputs.id }}
+        run: python3 scripts/add_page.py --hapus "$ID_HALAMAN"
+
+      - name: Commit
+        env:
+          ID_HALAMAN: ${{ steps.hapus.outputs.id }}
+          CABANG: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site/data
+          git commit -m "Hapus halaman ${ID_HALAMAN} (oleh pemilik repo)"
+          for coba in 1 2 3; do
+            if git push origin "HEAD:${CABANG}"; then exit 0; fi
+            git pull --rebase origin "${CABANG}"
+          done
+          exit 1
+
+  deploy:
+    needs: hapus
+    if: needs.hapus.outputs.status == 'ok'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

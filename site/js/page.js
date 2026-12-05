@@ -36,6 +36,15 @@ function aturTautanLaporkan(id) {
   a.href = `https://github.com/${repo}/issues/new?${q}`;
 }
 
+function aturTautanKelola(id) {
+  const kotak = document.getElementById("kelola");
+  if (!kotak || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
+  document.getElementById("tautan-edit").href = `builder.html?edit=${id}`;
+  const q = new URLSearchParams({ template: "hapus.yml", title: `[Hapus] Halaman ${id}`, id_halaman: String(id) });
+  document.getElementById("tautan-hapus").href = `https://github.com/${repo}/issues/new?${q}`;
+  kotak.hidden = false;
+}
+
 function tampilkanGalat(jenis) {
   const g = GALAT[jenis];
   const isi = document.getElementById("tpl-galat").content.cloneNode(true);
@@ -85,6 +94,7 @@ async function muat() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", WARNA_TEMA[tema]);
   main.setAttribute("aria-busy", "false");
   document.title = `${main.querySelector(".profil__judul")?.textContent ?? "Halaman"} · Pembuat Halaman`;
+  aturTautanKelola(id);
   pasangEfek(document);
 }
 
