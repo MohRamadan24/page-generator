@@ -33,6 +33,11 @@ jobs:
       - name: Siapkan Pages
         uses: actions/configure-pages@v5
 
+      - name: Buat halaman pratinjau sosial (site/p/<id>/)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 scripts/make_social_pages.py
+
       - name: Unggah artefak site/
         uses: actions/upload-pages-artifact@v3
         with:

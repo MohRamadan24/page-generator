@@ -19,9 +19,13 @@ Situs statis non-komersial tempat pengunjung membuat halaman link-in-bio berbasi
 ## Perintah
 ```bash
 python3 -m http.server -d site 8000     # server lokal
-python3 -m pytest tests/                # tes validator
+python3 -m pytest tests/                # tes validator dan pembuat halaman sosial
 for f in site/js/*.js; do node --check "$f"; done
+python3 scripts/add_page.py --bangun-ulang-indeks       # setelah menghapus site/data/<id>.json
+SITE_URL=https://domain python3 scripts/make_social_pages.py --site-dir /tmp/salinan-site   # jangan di site/ asli kecuali untuk uji; site/p/ di-.gitignore
 ```
+- `site/p/` dibuat saat deploy oleh `make_social_pages.py`, tidak di-commit.
+- Atribut `style="..."` dilarang di HTML (CSP). Untuk urutan stagger pakai `data-i`.
 
 ## Konvensi
 - Antarmuka, pesan galat, dan pesan commit dalam **bahasa Indonesia**. Nama berkas/fungsi boleh Inggris, nama field data dalam bahasa Indonesia (`judul`, `kartu`, `tipe`, ...).

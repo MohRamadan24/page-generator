@@ -89,7 +89,9 @@ jobs:
           situs="${SITE_URL:-https://${pemilik}.github.io/${nama_repo}}"
           situs="${situs%/}"
           if [ "$STATUS" = "ok" ] && [ "$HASIL_COMMIT" = "success" ]; then
-            badan="Halaman dibuat. Dalam 1 sampai 2 menit bisa dibuka di: ${situs}/page.html?id=${ID_HALAMAN}"
+            badan="Halaman dibuat. Dalam 1 sampai 2 menit bisa dibuka di: ${situs}/page.html?id=${ID_HALAMAN}
+
+          Untuk dibagikan di media sosial (dengan pratinjau judul dan gambar): ${situs}/p/${ID_HALAMAN}/"
             alasan="completed"
           elif [ "$STATUS" = "ok" ]; then
             badan="Gagal: data tidak bisa disimpan karena gangguan sementara. Silakan kirim ulang."
