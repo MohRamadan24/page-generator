@@ -451,6 +451,16 @@ button.profil__avatar:active {
 }
 
 /* ---------- Kaki ---------- */
+.bagikan {
+  display: flex;
+  justify-content: center;
+  margin: -0.5rem 0 2.2rem;
+}
+
+.bagikan[hidden] {
+  display: none;
+}
+
 .kaki {
   overflow-x: clip;
   padding: 1rem 0 2.5rem;

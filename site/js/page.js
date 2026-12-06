@@ -55,6 +55,48 @@ function aturTautanKelola(id, viaWorker) {
   kotak.hidden = false;
 }
 
+/** Tombol "Salin tautan": memakai alamat pratinjau sosial p/<id>/ (judul dan gambar
+ *  muncul saat dibagikan di WhatsApp dan media sosial). */
+function aturSalinTautan(id) {
+  const kotak = document.getElementById("bagikan");
+  const tombol = document.getElementById("tombol-salin-tautan");
+  const teks = document.getElementById("teks-salin-tautan");
+  const status = document.getElementById("status-salin-tautan");
+  if (!kotak) return;
+  const tautan = new URL(`p/${id}/`, location.href).href;
+  let jedaKembali;
+  tombol.addEventListener("click", async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(tautan);
+      ok = true;
+    } catch {
+      // Cadangan untuk peramban tanpa izin clipboard.
+      const t = document.createElement("textarea");
+      t.value = tautan;
+      t.setAttribute("readonly", "");
+      t.className = "sr-only";
+      document.body.append(t);
+      t.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {}
+      t.remove();
+    }
+    if (!ok) {
+      window.prompt("Salin tautan ini:", tautan);
+      return;
+    }
+    teks.textContent = "Tautan tersalin ✓";
+    status.textContent = "Tautan halaman disalin.";
+    clearTimeout(jedaKembali);
+    jedaKembali = setTimeout(() => {
+      teks.textContent = "Salin tautan halaman";
+    }, 2500);
+  });
+  kotak.hidden = false;
+}
+
 function tampilkanGalat(jenis) {
   const g = GALAT[jenis];
   const isi = document.getElementById("tpl-galat").content.cloneNode(true);
@@ -105,6 +147,7 @@ async function muat() {
   main.setAttribute("aria-busy", "false");
   document.title = `${main.querySelector(".profil__judul")?.textContent ?? "Halaman"} · Pembuat Halaman`;
   // Dengan Worker aktif, edit dan hapus selalu lewat editor (kode edit atau kode admin).
+  aturSalinTautan(id);
   aturTautanKelola(id, typeof data?.kode_hash === "string" || /^https:\/\//.test(window.CONFIG?.API ?? ""));
   pasangEfek(document);
 }
