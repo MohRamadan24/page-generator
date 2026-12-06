@@ -136,7 +136,7 @@ def test_data_contoh_repo(tmp_path):
     """Jalankan pada salinan site/ asli; tidak menyentuh repo."""
     import shutil
 
-    shutil.copytree(AKAR / "site" / "data", tmp_path / "data")
+    shutil.copytree(AKAR / "tests" / "fixtures" / "data", tmp_path / "data")
     assert msp.buat_semua(tmp_path, "https://contoh.id") >= 1
     p = urai((tmp_path / "p" / "1" / "index.html").read_text(encoding="utf-8"))
     assert p.meta["og:title"] == "Halaman Contoh"

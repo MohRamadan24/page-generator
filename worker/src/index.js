@@ -11,6 +11,7 @@ const MAKS_BODY = 32 * 1024;
 const MAKS_DATA = 20 * 1024;
 const RE_ID = /^[1-9][0-9]{0,5}$/;
 const RE_KODE = /^[A-Za-z0-9_-]{22}$/;
+const MAKS_KODE = 128;
 const RE_TIKET = /^[0-9a-f]{16}$/;
 const AKSI = new Set(["buat", "edit", "hapus"]);
 
@@ -75,9 +76,12 @@ async function kirim(req, env, ip, balas) {
     kode = kodeAcak();
   } else {
     if (typeof b.id !== "string" || !RE_ID.test(b.id)) return balas(400, { galat: "Nomor halaman tidak valid." });
-    if (typeof b.kode !== "string" || !RE_KODE.test(b.kode.trim())) return balas(400, { galat: "Kode edit tidak valid." });
+    if (typeof b.kode !== "string" || !b.kode.trim() || b.kode.length > MAKS_KODE) return balas(400, { galat: "Kode edit tidak valid." });
     kode = b.kode.trim();
     payload.id = b.id;
+    // Kode admin (secret ADMIN_KODE) berlaku sebagai kode edit untuk semua halaman.
+    if (env.ADMIN_KODE && (await samaAman(kode, env.ADMIN_KODE))) payload.admin = true;
+    else if (!RE_KODE.test(kode)) return balas(400, { galat: "Kode edit tidak valid." });
   }
   // Kode mentah tidak pernah dikirim ke GitHub; hanya hash-nya.
   payload.kode_hash = await sha256(kode);
@@ -162,6 +166,14 @@ function heksAcak(n) {
 function kodeAcak() {
   const b = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// Bandingkan lewat hash agar waktu perbandingan tidak bergantung pada isi kode.
+async function samaAman(a, b) {
+  const [ha, hb] = await Promise.all([sha256(a), sha256(b)]);
+  let beda = 0;
+  for (let i = 0; i < ha.length; i++) beda |= ha.charCodeAt(i) ^ hb.charCodeAt(i);
+  return beda === 0;
 }
 
 async function sha256(teks) {

@@ -600,9 +600,12 @@ def proses_dispatch(event: dict, data_dir: Path = DATA_BAWAAN, sekarang: datetim
                 raise Tolak("id_tidak_valid")
             id_halaman = int(mentah)
             lama = muat_halaman(data_dir, id_halaman)
+            # admin=true hanya diset Worker setelah mencocokkan kode admin (secret ADMIN_KODE);
+            # repository_dispatch sendiri hanya bisa dipicu pemegang token tulis repo ini.
+            admin = p.get("admin") is True
             tersimpan = lama.get("kode_hash")
-            if not isinstance(tersimpan, str) or not RE_KODE_HASH.fullmatch(tersimpan) \
-                    or not hmac.compare_digest(tersimpan, kode_hash):
+            if not admin and (not isinstance(tersimpan, str) or not RE_KODE_HASH.fullmatch(tersimpan)
+                              or not hmac.compare_digest(tersimpan, kode_hash)):
                 raise Tolak("kode_salah")
             if aksi == "hapus":
                 hapus_halaman(data_dir, id_halaman)

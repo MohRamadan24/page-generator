@@ -579,7 +579,7 @@ def test_cli_bangun_ulang_indeks(tmp_path, repo):
 
 
 def test_data_contoh_di_repo_lolos_validasi():
-    """site/data/1.json harus tetap valid menurut validator."""
-    d = json.loads((AKAR / "site" / "data" / "1.json").read_text(encoding="utf-8"))
+    """Contoh lengkap (semua tipe kartu) harus tetap valid menurut validator."""
+    d = json.loads((AKAR / "tests" / "fixtures" / "data" / "1.json").read_text(encoding="utf-8"))
     bersih = ap.validasi({k: v for k, v in d.items() if k not in ("id", "pemilik", "dibuat")})
     assert bersih["judul"] == d["judul"]

@@ -197,6 +197,6 @@ def test_siapkan_deploy_membuang_berkas_rusak_dan_menyusun_indeks(repo, tmp_path
 def test_data_repo_lolos_siapkan_deploy(tmp_path):
     import shutil
 
-    shutil.copytree(AKAR / "site" / "data", tmp_path / "data")
+    shutil.copytree(AKAR / "tests" / "fixtures" / "data", tmp_path / "data")
     jumlah, dibuang = ap.siapkan_deploy(tmp_path / "data")
     assert dibuang == [] and jumlah >= 1

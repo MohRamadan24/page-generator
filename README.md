@@ -176,6 +176,7 @@ builder.html ──GET /status?tiket=…──▶ Worker ──▶ GitHub API (h
 - Edit dan hapus dilakukan di editor (`builder.html?edit=<id>`) dengan kode itu. Tautan kelola `builder.html?edit=<id>#kode=…` mengisi kode otomatis (bagian `#` tidak dikirim ke server).
 - Halaman dari Worker punya `pemilik` kosong. Halaman lama dari Issue tetap diedit lewat Issue. Pemilik repo tetap bisa memakai Issue `[Edit]`/`[Hapus]`, workflow **Hapus halaman**, atau mengedit JSON langsung untuk halaman mana pun.
 - Jalur Issue tetap ada sebagai cadangan: kosongkan `API` di `config.js` untuk kembali memakainya.
+- **Kode admin** (opsional): isi secret `ADMIN_KODE` di Worker. Kode ini berlaku sebagai kode edit untuk **semua** halaman, termasuk halaman lama dari Issue. Worker hanya meneruskan tanda `admin: true` ke Actions; kode admin tidak pernah ditulis ke repo, tidak disimpan di peramban, dan tidak dimasukkan ke tautan kelola. Ganti kapan saja dengan mengubah secret itu.
 
 ### Pemasangan Worker
 1. **Token GitHub** (fine-grained): hanya repo ini, izin **Contents: Read and write** dan **Actions: Read-only**.
@@ -184,7 +185,7 @@ builder.html ──GET /status?tiket=…──▶ Worker ──▶ GitHub API (h
    - **Project name:** `halaman-api` (harus sama dengan `name` di `worker/wrangler.toml`)
    - **Root directory / Path:** `worker`
    - **Build watch paths** (Settings → Build): include `worker/*`. Wajib, agar commit data halaman tidak memicu build.
-4. Di Worker → *Settings* → *Variables and Secrets*, tambahkan **Secret** `GITHUB_TOKEN` dan `TURNSTILE_SECRET`. `REPO` dan `ASAL_DIIZINKAN` diatur di `wrangler.toml` (nilai di sana menimpa dashboard saat deploy).
+4. Di Worker → *Settings* → *Variables and Secrets*, tambahkan **Secret** `GITHUB_TOKEN`, `TURNSTILE_SECRET`, dan (opsional) `ADMIN_KODE`. Jangan menambahkan `REPO` atau `ASAL_DIIZINKAN` di dashboard: nilai dashboard menimpa `wrangler.toml`. `REPO` dan `ASAL_DIIZINKAN` diatur di `wrangler.toml` (nilai di sana menimpa dashboard saat deploy).
 5. Domain `api.<domain>` dipasang otomatis dari `routes` di `wrangler.toml`. Pastikan alamat ini juga ada di `connect-src` CSP `site/builder.html`.
 6. Uji: buka `https://api.<domain>/`, harus membalas `{"ok":true,...}`.
 

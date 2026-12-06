@@ -2,6 +2,7 @@
 # Rahasia (JANGAN ditulis di sini), isi lewat dashboard: Settings → Variables and Secrets:
 #   GITHUB_TOKEN      token fine-grained: repo ini saja, Contents: Read and write, Actions: Read-only
 #   TURNSTILE_SECRET  secret key widget Turnstile
+#   ADMIN_KODE        (opsional) kode admin: berlaku sebagai kode edit untuk semua halaman
 name = "halaman-api"
 main = "src/index.js"
 compatibility_date = "2025-06-01"

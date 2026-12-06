@@ -72,3 +72,25 @@ def test_siapkan_deploy_menerima_halaman_worker(tmp_path):
     jumlah, dibuang = ap.siapkan_deploy(tmp_path)
     assert jumlah == 1 and len(dibuang) == 1
     assert json.loads((tmp_path / "1.json").read_text())["kode_hash"] == KODE_HASH
+
+
+def test_admin_boleh_edit_dan_hapus_halaman_mana_pun(tmp_path):
+    buat(tmp_path)
+    (tmp_path / "2.json").write_text(json.dumps({"id": 2, "pemilik": "budi", **DATA, "dibuat": "x"}))
+    lain = hashlib.sha256(b"kode-admin").hexdigest()
+    h = ap.proses_dispatch(ev(aksi="edit", id="1", kode_hash=lain, tiket="1111111111111111", admin=True, data=json.dumps(dict(DATA, judul="Admin"))), data_dir=tmp_path)
+    assert h["status"] == "ok"
+    d = json.loads((tmp_path / "1.json").read_text())
+    assert d["judul"] == "Admin" and d["kode_hash"] == KODE_HASH  # kode pembuat tetap berlaku
+    h = ap.proses_dispatch(ev(aksi="edit", id="2", kode_hash=lain, tiket="1111111111111111", admin=True, data=json.dumps(DATA)), data_dir=tmp_path)
+    assert h["status"] == "ok" and json.loads((tmp_path / "2.json").read_text())["pemilik"] == "budi"
+    h = ap.proses_dispatch(ev(aksi="hapus", id="2", kode_hash=lain, tiket="1111111111111111", admin=True), data_dir=tmp_path)
+    assert h["status"] == "ok" and not (tmp_path / "2.json").exists()
+
+
+def test_admin_harus_bernilai_true_persis(tmp_path):
+    buat(tmp_path)
+    lain = hashlib.sha256(b"x").hexdigest()
+    for nilai in ("true", 1, "ya"):
+        h = ap.proses_dispatch(ev(aksi="hapus", id="1", kode_hash=lain, tiket="1111111111111111", admin=nilai), data_dir=tmp_path)
+        assert h["status"] == "gagal"

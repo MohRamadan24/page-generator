@@ -26,6 +26,8 @@ const API = window.CONFIG?.API ?? "";
 const SITEKEY = window.CONFIG?.TURNSTILE_SITEKEY ?? "";
 const API_VALID = /^https:\/\/[\w.-]+(:\d+)?$/.test(API) && /^[\w-]{10,}$/.test(SITEKEY);
 const RE_KODE = /^[A-Za-z0-9_-]{22}$/;
+// Kode yang diketik di mode edit: kode edit (22 karakter) atau kode admin (bebas, tanpa spasi di ujung).
+const kodeIsianValid = (k) => k.length >= 6 && k.length <= 128;
 const KUNCI_KODE = (id) => `pembuat-halaman:kode:${id}`;
 let pakaiWorker = API_VALID; // halaman lama yang dibuat lewat Issue tetap diedit lewat Issue
 
@@ -586,7 +588,7 @@ async function kirimWorker(d, aksi) {
   if (sedangKirim) return;
   const kode = $("kode-edit").value.trim();
   const galat = aksi === "hapus" ? [] : periksa(d);
-  if (aksi !== "buat" && !RE_KODE.test(kode)) galat.push({ pesan: "Isi kode edit halaman ini (22 karakter).", target: "kode-edit" });
+  if (aksi !== "buat" && !kodeIsianValid(kode)) galat.push({ pesan: "Isi kode edit halaman ini.", target: "kode-edit" });
   if (!tokenCaptcha) galat.push({ pesan: "Selesaikan verifikasi anti-robot dulu.", target: "turnstile" });
   tampilkanGalat(galat);
   for (const id of ["hasil-buka", "hasil-salin", "hasil-worker", "hasil-worker-kode", "hasil-worker-tautan", "hasil-worker-kelola"]) $(id).hidden = true;
@@ -719,19 +721,22 @@ async function pantau(tiket, aksi, kode) {
       tungguTayang(id, "hapus");
       return;
     }
-    if (id) {
+    // Kode admin tidak pernah disimpan di peramban atau dimasukkan ke tautan kelola.
+    if (id && RE_KODE.test(kode)) {
       try {
         localStorage.setItem(KUNCI_KODE(id), kode);
         if (aksi === "buat") localStorage.removeItem(KUNCI_DRAF);
       } catch {}
-      $("tautan-halaman-baru").href = `page.html?id=${id}`;
-      $("tautan-halaman-baru").textContent = `Buka halaman #${id}`;
-      $("hasil-worker-tautan").hidden = false;
       const kelola = new URL(`builder.html?edit=${id}`, location.href);
       kelola.hash = `kode=${kode}`;
       $("tautan-kelola").href = kelola.href;
       $("tautan-kelola").textContent = kelola.href;
       $("hasil-worker-kelola").hidden = false;
+    }
+    if (id) {
+      $("tautan-halaman-baru").href = `page.html?id=${id}`;
+      $("tautan-halaman-baru").textContent = `Buka halaman #${id}`;
+      $("hasil-worker-tautan").hidden = false;
     }
     tampilkanHasilWorker(
       aksi === "buat" ? "🧁 Halaman tersimpan" : "🧁 Perubahan tersimpan",
@@ -919,7 +924,10 @@ async function mulaiModeEdit() {
     tampilkanGalat([{ pesan: `Halaman ${gagalId} tidak ditemukan, jadi editor dibuka untuk halaman baru.`, target: "judul" }], false);
     return;
   }
-  pakaiWorker = API_VALID && typeof d.kode_hash === "string";
+  // Dengan Worker aktif, semua halaman bisa diedit di sini: halaman dari Worker dengan
+  // kode editnya, halaman lama dari Issue hanya dengan kode admin.
+  const punyaKode = typeof d.kode_hash === "string";
+  pakaiWorker = API_VALID;
   diubahAwal = typeof d.diubah === "string" ? d.diubah : null;
   if (pakaiWorker) {
     // Kode bisa datang dari tautan kelola (#kode=...) atau dari peramban ini.
@@ -933,7 +941,8 @@ async function mulaiModeEdit() {
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     $("kotak-kode").hidden = false;
     $("tombol-hapus-worker").hidden = false;
-    $("tautan-hapus").hidden = true;
+    $("tautan-hapus").hidden = punyaKode;
+    if (!punyaKode) $("kode-edit-bantu").textContent = "Halaman ini dibuat lewat GitHub: hanya kode admin yang bisa dipakai di sini. Pembuatnya tetap bisa mengedit lewat GitHub.";
   }
   aturTampilanJalur();
   document.body.classList.add("mode-edit");
