@@ -1,0 +1,16 @@
+{
+  "id": 1,
+  "pemilik": "",
+  "judul": "Halaman 1",
+  "bio": "bio",
+  "tema": "sunny",
+  "kartu": [
+    {
+      "tipe": "teks",
+      "isi": "teks"
+    }
+  ],
+  "dibuat": "2026-12-06T08:36:44Z",
+  "kode_hash": "b7cc053258e811ff92a1078cf56069d6f8c8a9c49173239a35f24c03aac1e6cd",
+  "tiket": "525f37791056324f"
+}
