@@ -7,7 +7,7 @@
   "kartu": [
     {
       "tipe": "teks",
-      "isi": "Isi teks kartu satu nih"
+      "isi": "Isi teks kartu satu nih1"
     },
     {
       "tipe": "link",
@@ -17,6 +17,7 @@
     }
   ],
   "dibuat": "2026-12-06T07:41:17Z",
+  "diubah": "2026-12-06T07:45:04Z",
   "kode_hash": "1852a3292719750af3ec2c2ff73118c518c9fce6c541f11741e0064984d67841",
   "tiket": "b6b86aa1dfb5ec2f"
 }
