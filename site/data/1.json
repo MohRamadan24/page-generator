@@ -1,7 +1,7 @@
 {
   "id": 1,
   "pemilik": "",
-  "judul": "Test1",
+  "judul": "Test12",
   "tema": "sunny",
   "kartu": [
     {
@@ -10,6 +10,7 @@
     }
   ],
   "dibuat": "2026-12-06T08:48:45Z",
+  "diubah": "2026-12-06T08:49:20Z",
   "kode_hash": "87dcf323cf8c7d0e8ac97201800b96bdde718338322690a4291bd361245edf8b",
   "tiket": "80c7d4618c31f94f"
 }
