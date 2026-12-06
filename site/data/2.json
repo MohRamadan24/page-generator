@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "pemilik": "",
+  "judul": "test",
+  "bio": "test",
+  "tema": "mint",
+  "kartu": [
+    {
+      "tipe": "teks",
+      "isi": "test"
+    }
+  ],
+  "dibuat": "2026-12-06T09:16:20Z",
+  "kode_hash": "189adffa265664ce410b09d64924628da75464330c2b498b68b5701ab94d1bd5",
+  "tiket": "48a1e76377c4954f"
+}
