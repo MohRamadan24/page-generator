@@ -23,7 +23,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - name: Checkout branch utama (termasuk commit terbaru dari bot)
         uses: actions/checkout@v4
@@ -53,4 +53,16 @@ jobs:
 
       - name: Deploy
         id: deployment
+        # GitHub Pages kadang gagal sementara ("Deployment failed, try again later"),
+        # terutama bila beberapa deploy berdekatan. Coba sekali lagi setelah jeda.
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Jeda sebelum mencoba ulang
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy (percobaan ulang)
+        id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
