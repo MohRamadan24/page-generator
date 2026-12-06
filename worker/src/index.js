@@ -111,7 +111,8 @@ async function status(url, env, balas) {
   }
   const runs = await rRuns.json();
   const run = runs.workflow_runs?.find((r) => r.display_title === `halaman ${tiket}`);
-  if (!run) return balas(200, { status: "antri" });
+  // jumlah_run membantu pemeriksaan: 0 terus-menerus biasanya berarti token tidak punya izin Actions.
+  if (!run) return balas(200, { status: "antri", jumlah_run: runs.workflow_runs?.length ?? 0 });
 
   const rJobs = await gh(env, `/repos/${env.REPO}/actions/runs/${run.id}/jobs`);
   if (!rJobs.ok) return balas(502, { status: "galat", galat: "GitHub menolak membaca job.", kode_github: rJobs.status });
