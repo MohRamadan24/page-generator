@@ -27,7 +27,9 @@ export default {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/" && req.method === "GET") return balas(200, { ok: true, layanan: "Pembuat Halaman" });
-    if (!diizinkan.includes(asal)) return balas(403, { galat: "Asal permintaan tidak diizinkan." });
+    // /status boleh dibuka langsung di browser (tanpa Origin) untuk pemeriksaan; tiket tidak rahasia.
+    const bebasAsal = url.pathname === "/status" && req.method === "GET" && !asal;
+    if (!diizinkan.includes(asal) && !bebasAsal) return balas(403, { galat: "Asal permintaan tidak diizinkan." });
     if (!env.GITHUB_TOKEN || !env.REPO) return balas(500, { galat: "Worker belum dikonfigurasi." });
 
     const ip = req.headers.get("CF-Connecting-IP") ?? "tanpa-ip";
@@ -102,17 +104,25 @@ async function status(url, env, balas) {
   const tiket = url.searchParams.get("tiket") ?? "";
   if (!RE_TIKET.test(tiket)) return balas(400, { galat: "Tiket tidak valid." });
 
-  const runs = await (await gh(env, `/repos/${env.REPO}/actions/runs?event=repository_dispatch&per_page=50`)).json();
+  const rRuns = await gh(env, `/repos/${env.REPO}/actions/runs?event=repository_dispatch&per_page=50`);
+  if (!rRuns.ok) {
+    console.error("daftar run ditolak", rRuns.status, await rRuns.text());
+    return balas(502, { status: "galat", galat: "GitHub menolak membaca daftar run. Periksa izin Actions: Read-only pada token.", kode_github: rRuns.status });
+  }
+  const runs = await rRuns.json();
   const run = runs.workflow_runs?.find((r) => r.display_title === `halaman ${tiket}`);
   if (!run) return balas(200, { status: "antri" });
 
-  const jobs = await (await gh(env, `/repos/${env.REPO}/actions/runs/${run.id}/jobs`)).json();
+  const rJobs = await gh(env, `/repos/${env.REPO}/actions/runs/${run.id}/jobs`);
+  if (!rJobs.ok) return balas(502, { status: "galat", galat: "GitHub menolak membaca job.", kode_github: rJobs.status });
+  const jobs = await rJobs.json();
   const job = jobs.jobs?.find((j) => j.name === "proses");
   if (!job || job.status !== "completed") return balas(200, { status: "proses" });
   if (job.conclusion !== "success") return balas(200, { status: "gagal" });
 
   // Cari nomor halaman lewat tiket di index.json (cabang utama).
   const r = await gh(env, `/repos/${env.REPO}/contents/site/data/index.json`, { headers: { Accept: "application/vnd.github.raw+json" } });
+  if (!r.ok) console.error("index.json ditolak", r.status);
   const indeks = r.ok ? await r.json() : [];
   const e = Array.isArray(indeks) ? indeks.find((x) => x?.tiket === tiket) : null;
   return balas(200, e ? { status: "ok", id: e.id } : { status: "ok" });

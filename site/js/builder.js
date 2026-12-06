@@ -677,12 +677,24 @@ async function tungguTayang(id, aksi) {
 }
 
 async function pantau(tiket, aksi, kode) {
+  let gagalBeruntun = 0;
   for (let i = 0; i < 40; i++) {
     await jeda(i === 0 ? 8000 : 6000);
     let s;
     try {
       const r = await fetch(`${API}/status?tiket=${tiket}`, { cache: "no-store" });
-      if (!r.ok) continue;
+      if (!r.ok) {
+        // Server tidak bisa membaca hasil (mis. izin token). Data mungkin sudah tersimpan.
+        if (++gagalBeruntun >= 5) {
+          tampilkanHasilWorker(
+            "⚠️ Status tidak bisa dibaca",
+            "Kiriman sudah diterima, tapi server tidak bisa mengecek hasilnya. Halamanmu kemungkinan tetap dibuat; coba cek galeri di beranda beberapa menit lagi. Kode edit di atas tetap berlaku.",
+          );
+          return;
+        }
+        continue;
+      }
+      gagalBeruntun = 0;
       s = await r.json();
     } catch {
       continue;
