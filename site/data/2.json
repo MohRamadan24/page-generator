@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "pemilik": "",
+  "judul": "test",
+  "bio": "test",
+  "tema": "bubblegum",
+  "kartu": [
+    {
+      "tipe": "teks",
+      "isi": "test"
+    }
+  ],
+  "dibuat": "2026-12-06T09:14:06Z",
+  "kode_hash": "d46066992919707ee0fc33938f6fa32b9c81ac755ff48244492dee6ff3fb00c1",
+  "tiket": "1ebe2528530bcc53"
+}
