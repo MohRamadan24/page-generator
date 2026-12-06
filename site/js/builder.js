@@ -668,6 +668,10 @@ async function tungguTayang(id, aksi) {
     tampilkanHasilWorker(judul, teks);
     umumkan(teks);
     document.title = `✅ Siap · ${JUDUL_ASLI}`;
+    if (aksi === "hapus") {
+      hitungMundurKeBeranda(judul);
+      return;
+    }
     if (aksi !== "hapus") {
       const t = $("tautan-halaman-baru");
       t.classList.add("tombol--2");
@@ -676,6 +680,15 @@ async function tungguTayang(id, aksi) {
     return;
   }
   tampilkanHasilWorker("⏳ Situs belum diperbarui", "Datamu sudah tersimpan, tapi pembaruan situs lebih lama dari biasanya. Coba buka halamannya lagi beberapa menit lagi.");
+}
+
+/** Setelah halaman benar-benar terhapus: hitung mundur 5 detik lalu ke beranda. */
+async function hitungMundurKeBeranda(judul) {
+  for (let detik = 5; detik > 0; detik--) {
+    tampilkanHasilWorker(judul, `Halaman sudah hilang dari situs. Kembali ke beranda dalam ${detik} detik…`);
+    await jeda(1000);
+  }
+  location.href = "./";
 }
 
 async function pantau(tiket, aksi, kode) {
