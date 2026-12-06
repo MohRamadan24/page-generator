@@ -148,6 +148,8 @@ async function captchaLolos(token, ip, env) {
 
 function gh(env, jalur, init = {}) {
   return fetch(`https://api.github.com${jalur}`, {
+    // Jangan pernah memakai jawaban lama dari cache: status run harus selalu terbaru.
+    cache: "no-store",
     ...init,
     headers: {
       Authorization: `Bearer ${env.GITHUB_TOKEN}`,
