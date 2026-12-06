@@ -104,7 +104,8 @@ async function muat() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", WARNA_TEMA[tema]);
   main.setAttribute("aria-busy", "false");
   document.title = `${main.querySelector(".profil__judul")?.textContent ?? "Halaman"} · Pembuat Halaman`;
-  aturTautanKelola(id, typeof data?.kode_hash === "string");
+  // Dengan Worker aktif, edit dan hapus selalu lewat editor (kode edit atau kode admin).
+  aturTautanKelola(id, typeof data?.kode_hash === "string" || /^https:\/\//.test(window.CONFIG?.API ?? ""));
   pasangEfek(document);
 }
 
