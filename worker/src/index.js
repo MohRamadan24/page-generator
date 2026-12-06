@@ -1,6 +1,6 @@
 // Worker Pembuat Halaman: menerima kiriman dari editor, memeriksa captcha
 // Turnstile dan batas laju, lalu memicu GitHub Actions lewat repository_dispatch.
-// Validasi otoritatif tetap di scripts/add_page.py.
+// Validasi otoritatif tetap di scripts/add_page.py. REPO dan ASAL_DIIZINKAN dari wrangler.toml.
 //
 // POST /kirim   {aksi: "buat"|"edit"|"hapus", data?, id?, kode?, turnstile}
 //               → 202 {tiket, kode?}   (kode hanya untuk "buat", tampil SEKALI)
