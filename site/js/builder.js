@@ -635,6 +635,47 @@ async function kirimWorker(d, aksi) {
   pantau(j.tiket, aksi, aksi === "buat" ? j.kode : kode);
 }
 
+// Diisi saat mode edit dimuat, untuk mengenali kapan versi baru sudah tayang.
+let diubahAwal = null;
+const JUDUL_ASLI = document.title;
+
+/** Cek berkas data di situs sampai perubahan benar-benar tayang, lalu kabari. */
+async function tungguTayang(id, aksi) {
+  for (let i = 0; i < 45; i++) {
+    await jeda(8000);
+    let siap = false;
+    try {
+      // Kueri unik melewati cache CDN GitHub Pages.
+      const r = await fetch(`data/${id}.json?t=${Date.now()}`, { cache: "no-store" });
+      if (aksi === "hapus") siap = r.status === 404;
+      else if (r.ok) {
+        const d = await r.json();
+        siap = aksi === "buat" || (typeof d.diubah === "string" && d.diubah !== diubahAwal);
+        if (siap && aksi === "edit") diubahAwal = d.diubah;
+      }
+    } catch {
+      continue;
+    }
+    if (!siap) continue;
+    const [judul, teks] =
+      aksi === "hapus"
+        ? ["🗑️ Halaman dihapus", "Halaman sudah hilang dari situs."]
+        : aksi === "edit"
+          ? ["✅ Perubahan sudah tayang", "Halamanmu sudah diperbarui. Silakan buka dan bagikan."]
+          : ["🎉 Halamanmu sudah tayang!", "Halamanmu sudah bisa dibuka dan dibagikan."];
+    tampilkanHasilWorker(judul, teks);
+    umumkan(teks);
+    document.title = `✅ Siap · ${JUDUL_ASLI}`;
+    if (aksi !== "hapus") {
+      const t = $("tautan-halaman-baru");
+      t.classList.add("tombol--2");
+      konfeti();
+    }
+    return;
+  }
+  tampilkanHasilWorker("⏳ Situs belum diperbarui", "Datamu sudah tersimpan, tapi pembaruan situs lebih lama dari biasanya. Coba buka halamannya lagi beberapa menit lagi.");
+}
+
 async function pantau(tiket, aksi, kode) {
   for (let i = 0; i < 40; i++) {
     await jeda(i === 0 ? 8000 : 6000);
@@ -662,8 +703,8 @@ async function pantau(tiket, aksi, kode) {
       try {
         localStorage.removeItem(KUNCI_KODE(id));
       } catch {}
-      tampilkanHasilWorker("🗑️ Halaman dihapus", "Dalam 1 sampai 2 menit halaman hilang dari situs.");
-      umumkan("Halaman dihapus.");
+      tampilkanHasilWorker("🗑️ Permintaan hapus diterima", "Menunggu situs diperbarui… (biasanya 1 sampai 2 menit)");
+      tungguTayang(id, "hapus");
       return;
     }
     if (id) {
@@ -680,9 +721,11 @@ async function pantau(tiket, aksi, kode) {
       $("tautan-kelola").textContent = kelola.href;
       $("hasil-worker-kelola").hidden = false;
     }
-    const teks = `${aksi === "buat" ? "Halaman dibuat" : "Perubahan disimpan"}. Bisa dibuka dalam sekitar 1 menit (setelah situs diperbarui).`;
-    tampilkanHasilWorker(aksi === "buat" ? "🎉 Halamanmu jadi!" : "✅ Perubahan disimpan", teks);
-    umumkan(teks);
+    tampilkanHasilWorker(
+      aksi === "buat" ? "🧁 Halaman tersimpan" : "🧁 Perubahan tersimpan",
+      "Menunggu situs diperbarui… (biasanya 1 sampai 2 menit). Biarkan tab ini terbuka, nanti kami kabari.",
+    );
+    if (id) tungguTayang(id, aksi);
     return;
   }
   tampilkanHasilWorker("⏳ Masih diproses", "Prosesnya lebih lama dari biasanya. Coba buka halamannya lagi beberapa menit lagi.");
@@ -865,6 +908,7 @@ async function mulaiModeEdit() {
     return;
   }
   pakaiWorker = API_VALID && typeof d.kode_hash === "string";
+  diubahAwal = typeof d.diubah === "string" ? d.diubah : null;
   if (pakaiWorker) {
     // Kode bisa datang dari tautan kelola (#kode=...) atau dari peramban ini.
     const dariTautan = new URLSearchParams(location.hash.slice(1)).get("kode") ?? "";
